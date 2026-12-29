@@ -32,10 +32,16 @@ Open **[evallab-tau.vercel.app](https://evallab-tau.vercel.app/)** for the produ
 ## Quick start
 
 ```bash
-git clone https://github.com/aksharabharath/evallab.git
-cd evallab
 python3 -m venv .venv
 source .venv/bin/activate
+pip install git+https://github.com/aksharabharath/evallab.git
+```
+
+Or clone for development:
+
+```bash
+git clone https://github.com/aksharabharath/evallab.git
+cd evallab
 pip install -e .
 ```
 

@@ -95,7 +95,7 @@
           <p>Install from source, generate HTML + JSON, then compare every change against a baseline.</p>
         </div>
         <div class="quickstart-grid">
-          <div class="code-block"><span class="prompt">$</span> git clone https://github.com/aksharabharath/evallab.git<br><span class="prompt">$</span> cd evallab<br><span class="prompt">$</span> pip install -e .<br><br><span class="prompt">$</span> evallab report \<br>&nbsp;&nbsp;--input predictions.csv \<br>&nbsp;&nbsp;--target y_true \<br>&nbsp;&nbsp;--proba y_proba \<br>&nbsp;&nbsp;--seed-column seed \<br>&nbsp;&nbsp;--subgroup-column subgroup \<br>&nbsp;&nbsp;--output report.html<br><br><span class="prompt">$</span> evallab ci \<br>&nbsp;&nbsp;--baseline baselines/report.json \<br>&nbsp;&nbsp;--candidate report.json \<br>&nbsp;&nbsp;--markdown evallab_ci.md</div>
+          <div class="code-block"><span class="prompt">$</span> pip install git+https://github.com/aksharabharath/evallab.git<br><br><span class="prompt">$</span> evallab report \<br>&nbsp;&nbsp;--input predictions.csv \<br>&nbsp;&nbsp;--target y_true \<br>&nbsp;&nbsp;--proba y_proba \<br>&nbsp;&nbsp;--seed-column seed \<br>&nbsp;&nbsp;--subgroup-column subgroup \<br>&nbsp;&nbsp;--output report.html<br><br><span class="prompt">$</span> evallab ci \<br>&nbsp;&nbsp;--baseline baselines/report.json \<br>&nbsp;&nbsp;--candidate report.json \<br>&nbsp;&nbsp;--markdown evallab_ci.md</div>
           <div class="hero-card">
             <div class="terminal">
               <div><span class="cmd">report.json</span> → <span class="ok">metrics</span>, calibration, subgroups</div>
