@@ -23,3 +23,5 @@ pathmnist.npz
 examples/multiclass_predictions.csv
 examples/multiclass_report.json
 examples/multiclass_report.html
+.vercel/
+web/.vercel/

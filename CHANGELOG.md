@@ -1,0 +1,40 @@
+# Changelog
+
+## 0.5.0 — Product polish
+
+- Multiclass metrics, top-label calibration, per-class tables, and confusion matrices
+- Richer HTML reports: reliability diagram, subgroup accuracy chart, per-class section
+- Local report server (`evallab serve`)
+- Static Vercel web demo with client-side report viewer and CSV evaluator
+- Published docs, release workflow, test workflow, and product README
+
+## 0.4.0 — ReproLab CI mode
+
+- `evallab ci` baseline comparison with configurable thresholds
+- Fail on metric drops, calibration drift, subgroup regressions, and leakage warnings
+- Markdown + JSON summaries and GitHub Actions output
+- Composite GitHub Action and example workflow
+- Docker/papermill notebook runner (`evallab notebooks`)
+
+## 0.3.0 — Image robustness
+
+- Blur, noise, brightness, and color-shift corruption suite
+- Image robustness payload + HTML report
+- PyTorch classifier adapter
+- Grad-CAM heatmap + overlay helper
+- PathMNIST example
+
+## 0.2.0 — Interpretability + leakage checks
+
+- Permutation importance, optional SHAP, feature ablation
+- Train/test overlap, duplicate, constant-feature, high-cardinality, and target-correlation warnings
+- Reliability diagram
+- `evallab check` and `evallab explain`
+- Report schema `0.2`
+
+## 0.1.0 — Core report contract
+
+- Binary metrics, calibration, Brier score, ECE, bootstrap CI
+- Seed stability and subgroup performance
+- `report.json` + HTML report
+- Exoplanet flagship example

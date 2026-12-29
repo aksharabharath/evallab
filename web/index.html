@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="EvalLab turns model predictions into trustworthy evaluation reports: calibration, robustness, subgroup performance, interpretability, and CI checks.">
+  <title>EvalLab — Evaluation reports you can defend</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">E</span>
+        <span>EvalLab</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#demo">Live demo</a>
+        <a href="#features">Features</a>
+        <a href="#cli">CLI</a>
+        <a href="#workflow">CI</a>
+        <a href="#docs">Docs</a>
+      </nav>
+      <a class="btn btn-small" href="#demo">Try the demo</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">v0.5.0 · local-first · CI-ready</span>
+          <h1>Ship models you can <span class="gradient-text">actually defend.</span></h1>
+          <p class="lede">EvalLab turns predictions into a clear, reproducible report: calibration, seed stability, subgroup performance, leakage warnings, interpretability, image robustness, and baseline comparisons.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#demo">Open the live demo</a>
+            <a class="btn btn-secondary" href="#cli">Install the CLI</a>
+          </div>
+          <p class="hero-note">No data leaves your browser in the demo. No account. No dashboard bloat.</p>
+        </div>
+        <div class="hero-card">
+          <div class="terminal">
+            <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div><span class="cmd">$</span> evallab report --input predictions.csv</div>
+            <div class="muted">  ✓ calibration · Brier · ECE</div>
+            <div class="muted">  ✓ seed stability · subgroups</div>
+            <div class="muted">  ✓ leakage checks · warnings</div>
+            <div class="ok">  wrote evallab_report.html</div>
+            <div class="ok">  wrote evallab_report.json</div>
+            <br>
+            <div><span class="cmd">$</span> evallab ci --baseline baseline.json --candidate report.json</div>
+            <div class="ok">  PASS — 8 checks · 0 regressions</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Live demo</span>
+            <h2>Drop in a report or predictions CSV</h2>
+          </div>
+          <p>Everything runs client-side. Try a sample report, upload an EvalLab JSON report, or evaluate a binary/multiclass predictions CSV right here.</p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-toolbar">
+            <div class="sample-buttons">
+              <button class="btn btn-secondary btn-small" data-sample="exoplanet_report.json">Exoplanet baseline</button>
+              <button class="btn btn-secondary btn-small" data-sample="multiclass_report.json">Multiclass demo</button>
+              <button class="btn btn-secondary btn-small" data-sample="pathmnist_robustness.json">PathMNIST robustness</button>
+            </div>
+            <span class="small-muted">Static demo · no server-side upload</span>
+          </div>
+          <div class="demo-grid">
+            <aside>
+              <div class="dropzone" id="dropzone">
+                <h3>Upload a file</h3>
+                <p>JSON report, or CSV with <code>y_true</code> + <code>y_proba</code> / <code>proba_*</code> columns.</p>
+                <button class="btn btn-small" id="chooseFile">Choose file</button>
+                <input type="file" id="fileInput" accept=".json,.csv,application/json,text/csv" hidden>
+              </div>
+              <p class="privacy-note">Your file is parsed in the browser. Nothing is uploaded to a server.</p>
+            </aside>
+            <section class="report-panel" id="reportPanel" aria-live="polite">
+              <div class="empty-state">
+                <div>
+                  <strong>No report loaded yet</strong>
+                  Pick a sample above, or upload an EvalLab report / predictions CSV.
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">What it measures</span>
+            <h2>Evaluation that goes beyond accuracy</h2>
+          </div>
+          <p>One consistent report contract for scientific ML, applied AI, and image models.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card"><div class="icon">◎</div><h3>Calibration</h3><p>Brier score, ECE, reliability bins, and a reliability diagram — so you know whether predicted probabilities mean anything.</p></article>
+          <article class="feature-card"><div class="icon">⟁</div><h3>Seed stability</h3><p>Compare metrics across model seeds and surface sensitivity instead of hiding it behind one run.</p></article>
+          <article class="feature-card"><div class="icon">◫</div><h3>Subgroup performance</h3><p>See where the model works and where it breaks down across slices of your data.</p></article>
+          <article class="feature-card"><div class="icon">⌁</div><h3>Leakage checks</h3><p>Train/test overlap, duplicates, constant features, ID-like columns, and near-perfect target correlation warnings.</p></article>
+          <article class="feature-card"><div class="icon">◈</div><h3>Image robustness</h3><p>Blur, noise, brightness, and color-shift severity curves for image classifiers — with Grad-CAM hooks.</p></article>
+          <article class="feature-card"><div class="icon">⚙</div><h3>CI mode</h3><p>Compare a candidate report to a baseline, fail on metric regressions or calibration drift, and emit markdown for PRs.</p></article>
+          <article class="feature-card"><div class="icon">▦</div><h3>Multiclass</h3><p>Macro/weighted F1, per-class precision/recall/support, top-label calibration, and confusion matrices.</p></article>
+          <article class="feature-card"><div class="icon">⌂</div><h3>Local-first</h3><p>Use the CLI, a static report, or a local server. No mandatory cloud account or hosted data store.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cli">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Developer workflow</span>
+            <h2>A CLI that fits into your repo</h2>
+          </div>
+          <p>Install locally, generate reports from predictions, and compare every change against a stored baseline.</p>
+        </div>
+        <div class="hero-grid">
+          <div class="code-block"><span class="prompt">$</span> pip install -e .<br><br><span class="prompt">$</span> evallab report \<br>&nbsp;&nbsp;--input predictions.csv \<br>&nbsp;&nbsp;--target y_true \<br>&nbsp;&nbsp;--proba y_proba \<br>&nbsp;&nbsp;--seed-column seed \<br>&nbsp;&nbsp;--subgroup-column subgroup \<br>&nbsp;&nbsp;--output report.html<br><br><span class="prompt">$</span> evallab ci \<br>&nbsp;&nbsp;--baseline baselines/report.json \<br>&nbsp;&nbsp;--candidate report.json \<br>&nbsp;&nbsp;--markdown evallab_ci.md</div>
+          <div class="hero-card">
+            <div class="terminal">
+              <div><span class="cmd">report.json</span> → <span class="ok">metrics</span>, calibration, subgroups</div>
+              <div><span class="cmd">report.html</span> → shareable, self-contained report</div>
+              <div><span class="cmd">evallab check</span> → leakage & overlap warnings</div>
+              <div><span class="cmd">evallab explain</span> → permutation importance + SHAP</div>
+              <div><span class="cmd">evallab notebooks</span> → Docker/papermill runner</div>
+              <div><span class="cmd">evallab serve</span> → local report server</div>
+              <br>
+              <div class="muted">Install extras:</div>
+              <div><span class="cmd">pip install -e ".[explain,image]"</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="workflow">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">ReproLab CI mode</span>
+            <h2>Turn evaluation into a guardrail</h2>
+          </div>
+          <p>Store a baseline report, compare candidates in CI, and stop silent regressions before they merge.</p>
+        </div>
+        <div class="workflow">
+          <article class="step"><div class="num">01</div><h3>Generate</h3><p>Run EvalLab on your predictions and commit a baseline <code>report.json</code>.</p></article>
+          <article class="step"><div class="num">02</div><h3>Compare</h3><p><code>evallab ci</code> checks metric drops, calibration drift, subgroup regressions, and leakage warnings.</p></article>
+          <article class="step"><div class="num">03</div><h3>Block</h3><p>The command exits non-zero and writes markdown + JSON summaries for your PR or workflow artifact.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="docs">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Docs & examples</span>
+            <h2>Start with the workflow you already have</h2>
+          </div>
+          <p>Examples cover tabular classification, multiclass, interpretability, leakage checks, image robustness, and CI.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card"><h3>Exoplanet ML</h3><p>Calibration, seed stability, subgroup performance, SHAP/permutation importance, and leakage checks on a real scientific dataset.</p></article>
+          <article class="feature-card"><h3>PathMNIST</h3><p>Image corruption robustness and Grad-CAM on a small histology classifier.</p></article>
+          <article class="feature-card"><h3>Multiclass Iris</h3><p>Per-class metrics, macro F1, top-label calibration, and confusion matrix for a 3-class model.</p></article>
+          <article class="feature-card"><h3>GitHub Action</h3><p>Drop the EvalLab action into a workflow to compare a candidate report against a committed baseline.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong style="color:var(--text)">EvalLab</strong> · scientific ML evaluation reports · built by Akshara Bharath</div>
+      <div>Local-first · CLI · GitHub Action · Vercel demo</div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

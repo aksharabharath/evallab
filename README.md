@@ -1,35 +1,56 @@
 # EvalLab
 
-**Scientific ML evaluation reports: calibration, robustness, and interpretability beyond accuracy.**
+**Evaluation reports you can actually defend.**
 
-EvalLab turns predictions from a trained classifier into a reproducible report that answers:
+EvalLab turns model predictions into a clear, reproducible report: calibration, seed stability, subgroup performance, leakage checks, interpretability, image robustness, and CI-ready baseline comparisons.
 
-- Is the model accurate?
-- Are its probabilities calibrated?
-- How stable are the results across seeds?
-- Where does it fail across subgroups?
-- What are the limitations of the claims we can make?
+[**Live demo →**](https://evallab-tau.vercel.app/) · [CLI docs](docs/cli.md) · [Report schema](docs/report-schema.md) · [GitHub Action](docs/github-action-example.yml)
 
-The v0 scope is **binary classification with tabular predictions**. See [ROADMAP.md](ROADMAP.md) for the phased plan.
+![version](https://img.shields.io/badge/version-0.5.0-7dd3fc)
+![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
+![tests](https://img.shields.io/badge/tests-26%20passing-34d399)
+![license](https://img.shields.io/badge/license-MIT-94a3b8)
+
+## Why EvalLab
+
+Most ML projects stop at accuracy. EvalLab asks the harder questions:
+
+- Are the predicted probabilities actually calibrated?
+- Does the result hold across seeds?
+- Which subgroups break?
+- Is there train/test overlap or target leakage?
+- What do permutation importance, SHAP, and feature ablation say?
+- Does the image classifier survive blur, noise, brightness, and color shift?
+- Did a new model change regress against the baseline?
+
+EvalLab packages those checks into one consistent `report.json` contract plus a shareable HTML report.
+
+## Live demo
+
+Open **[evallab-tau.vercel.app](https://evallab-tau.vercel.app/)** to:
+
+- inspect sample reports for exoplanet ML, multiclass Iris, and PathMNIST robustness
+- upload an EvalLab `report.json`
+- evaluate a binary or multiclass predictions CSV entirely in the browser
+- download the resulting JSON report
+
+No server-side upload or account is required for the demo.
 
 ## Quick start
 
 ```bash
+git clone https://github.com/aksharabharath/evallab.git
+cd evallab
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 ```
 
-Optional interpretability extra (SHAP):
+Optional extras:
 
 ```bash
-pip install -e ".[explain]"
-```
-
-Optional image extra (PyTorch + Pillow):
-
-```bash
-pip install -e ".[image]"
+pip install -e ".[explain]"   # SHAP
+pip install -e ".[image]"     # PyTorch + Pillow
 ```
 
 Generate a demo predictions CSV and report:
@@ -38,7 +59,7 @@ Generate a demo predictions CSV and report:
 python examples/make_demo.py
 ```
 
-Create a report from a predictions CSV:
+Create a binary report:
 
 ```bash
 evallab report \
@@ -48,7 +69,26 @@ evallab report \
   --output evallab_report.html
 ```
 
-With subgroups and multiple seeds:
+This writes `evallab_report.html` and `evallab_report.json`.
+
+## What you get
+
+| Area | Checks |
+|---|---|
+| **Binary metrics** | accuracy, precision, recall, F1, ROC-AUC, average precision, log loss, confusion matrix |
+| **Calibration** | Brier score, ECE, calibration bins, reliability diagram, bootstrap CI |
+| **Stability** | per-seed metrics and mean/std/min/max summary |
+| **Subgroups** | subgroup performance table + accuracy chart |
+| **Leakage** | train/test overlap, duplicates, constant features, ID-like columns, near-perfect target correlation |
+| **Interpretability** | permutation importance, optional SHAP, feature ablation |
+| **Image robustness** | blur, noise, brightness, color shift at 5 severities + Grad-CAM hooks |
+| **Multiclass** | macro/weighted F1, per-class metrics, top-label calibration, confusion matrix |
+| **CI mode** | baseline comparison, threshold config, markdown summary, GitHub Action |
+| **Local UI** | `evallab serve` serves HTML + raw JSON with the standard library |
+
+## CLI
+
+### Binary report with seeds and subgroups
 
 ```bash
 evallab report \
@@ -60,142 +100,7 @@ evallab report \
   --output examples/exoplanet_report.html
 ```
 
-Or run without installing:
-
-```bash
-PYTHONPATH=src python -m evallab report \
-  --input examples/exoplanet_predictions.csv \
-  --target y_true \
-  --proba y_proba \
-  --seed-column seed \
-  --subgroup-column subgroup \
-  --output examples/exoplanet_report.html
-```
-
-Run tests:
-
-```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
-```
-
-## Flagship example: exoplanets
-
-```bash
-python examples/exoplanet_demo.py
-```
-
-This downloads the public train/test split from the exoplanet project, trains a small Random Forest across three seeds, splits the test set by median stellar radius, and writes:
-
-- `examples/exoplanet_predictions.csv` (ignored by git)
-- `examples/exoplanet_report.html` (ignored by git)
-- `examples/exoplanet_report.json` (ignored by git)
-
-## Phase 2: interpretability + leakage checks
-
-Check train/test overlap and simple leakage risks:
-
-```bash
-evallab check   --train-csv train.csv   --test-csv test.csv   --target is_gas_giant   --features st_teff,st_rad,st_met   --output leakage_report.json
-```
-
-Compute permutation importance and optional SHAP summary for a saved model:
-
-```bash
-evallab explain   --train-csv train.csv   --target is_gas_giant   --model model.joblib   --features st_teff,st_rad,st_met   --output explain_report.json
-```
-
-Run the full Phase 2 exoplanet example:
-
-```bash
-python examples/exoplanet_phase2.py
-```
-
-It writes `examples/exoplanet_phase2.json` and `examples/exoplanet_model.joblib` (both ignored by git). The example computes permutation importance, feature ablation, SHAP (or a clear unavailable message), and leakage checks.
-
-You can also attach leakage checks to a report:
-
-```bash
-evallab report   --input examples/exoplanet_predictions.csv   --target y_true   --proba y_proba   --seed-column seed   --subgroup-column subgroup   --train-csv train.csv   --test-csv test.csv   --leakage-target is_gas_giant   --features st_teff,st_rad,st_met   --output examples/exoplanet_report.html
-```
-
-## Phase 3: image robustness
-
-Run the PathMNIST example:
-
-```bash
-python examples/pathmnist_robustness.py
-```
-
-The script downloads `pathmnist.npz` if needed, trains a small CNN on a subset for speed, evaluates **blur, noise, brightness, and color shift** at five severities, writes HTML + JSON reports, and saves a Grad-CAM overlay.
-
-Core API:
-
-```python
-from evallab.image_robustness import (
-    TorchImageClassifierAdapter,
-    evaluate_image_robustness,
-    grad_cam_heatmap,
-    overlay_grad_cam,
-)
-
-adapter = TorchImageClassifierAdapter(model)
-payload = evaluate_image_robustness(adapter.predict_proba, images, labels)
-heatmap, target_class = grad_cam_heatmap(model, image_tensor, model.conv3)
-```
-
-Generated files are ignored by git:
-
-- `examples/pathmnist_robustness.html`
-- `examples/pathmnist_robustness.json`
-- `examples/pathmnist_gradcam.png`
-
-## Phase 4: ReproLab CI mode
-
-Compare a candidate report against a baseline:
-
-```bash
-evallab ci \
-  --baseline examples/baselines/exoplanet_report.json \
-  --candidate examples/exoplanet_report.json \
-  --markdown evallab_ci.md \
-  --output evallab_ci.json
-```
-
-It exits non-zero on:
-
-- accuracy/F1/ROC-AUC/average-precision drops
-- Brier or ECE increases
-- subgroup accuracy drops
-- leakage warnings (unless `--allow-leakage-warnings`)
-
-Threshold overrides use a JSON file:
-
-```json
-{
-  "accuracy_drop": 0.01,
-  "f1_drop": 0.02,
-  "brier_increase": 0.02,
-  "ece_increase": 0.02,
-  "subgroup_accuracy_drop": 0.05
-}
-```
-
-Run notebooks in Docker via papermill:
-
-```bash
-evallab notebooks \
-  --notebook-dir notebooks \
-  --output-dir executed \
-  --image quay.io/jupyter/scipy-notebook:latest
-```
-
-Use `--dry-run` to print the Docker commands without executing them.
-
-GitHub Action usage is documented in [`docs/github-action-example.yml`](docs/github-action-example.yml). Baseline reports live in [`examples/baselines/`](examples/baselines/).
-
-## Phase 5: multiclass + local UI + docs
-
-Multiclass report from a predictions CSV with one probability column per class:
+### Multiclass report
 
 ```bash
 evallab report \
@@ -206,13 +111,39 @@ evallab report \
   --output examples/multiclass_report.html
 ```
 
-Run the Iris demo:
+### Leakage checks
 
 ```bash
-python examples/multiclass_demo.py
+evallab check \
+  --train-csv train.csv \
+  --test-csv test.csv \
+  --target is_gas_giant \
+  --features st_teff,st_rad,st_met
 ```
 
-Serve a saved report locally:
+### Interpretability
+
+```bash
+evallab explain \
+  --train-csv train.csv \
+  --target is_gas_giant \
+  --model model.joblib \
+  --output explain_report.json
+```
+
+### CI baseline comparison
+
+```bash
+evallab ci \
+  --baseline examples/baselines/exoplanet_report.json \
+  --candidate examples/exoplanet_report.json \
+  --markdown evallab_ci.md \
+  --output evallab_ci.json
+```
+
+Exits non-zero on metric drops, calibration drift, subgroup drops, or leakage warnings. Use `--config thresholds.json` to override thresholds and `--allow-leakage-warnings` to allow leakage warnings.
+
+### Local report server
 
 ```bash
 evallab serve --report examples/multiclass_report.json --port 8765
@@ -220,47 +151,74 @@ evallab serve --report examples/multiclass_report.json --port 8765
 
 Open `http://127.0.0.1:8765/` for the HTML view or `/report.json` for raw JSON.
 
-Docs:
+### Notebooks in Docker via papermill
+
+```bash
+evallab notebooks \
+  --notebook-dir notebooks \
+  --output-dir executed \
+  --image quay.io/jupyter/scipy-notebook:latest
+```
+
+Use `--dry-run` to print the Docker commands without executing them.
+
+## GitHub Action
+
+The repo ships a composite action in [`action.yml`](action.yml). Example workflow: [`docs/github-action-example.yml`](docs/github-action-example.yml).
+
+```yaml
+- uses: aksharabharath/evallab@main
+  with:
+    baseline: baselines/report.json
+    candidate: reports/report.json
+    markdown: evallab_ci.md
+    output: evallab_ci.json
+```
+
+## Examples
+
+| Example | What it demonstrates |
+|---|---|
+| [`examples/exoplanet_demo.py`](examples/exoplanet_demo.py) | binary report, 3 seeds, stellar-radius subgroups, calibration warning |
+| [`examples/exoplanet_phase2.py`](examples/exoplanet_phase2.py) | permutation importance, feature ablation, SHAP fallback, leakage checks |
+| [`examples/pathmnist_robustness.py`](examples/pathmnist_robustness.py) | CNN training, corruption robustness, Grad-CAM overlay |
+| [`examples/multiclass_demo.py`](examples/multiclass_demo.py) | 3-class Iris report with per-class metrics |
+| [`web/`](web/) | static Vercel demo and browser-side CSV evaluator |
+
+## Docs
 
 - [CLI reference](docs/cli.md)
 - [Report schema](docs/report-schema.md)
 - [GitHub Action example](docs/github-action-example.yml)
 - [Release process](docs/release.md)
+- [Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
 
-## What Phase 1 + Phase 2 + Phase 3 + Phase 4 + Phase 5 include
+## Project layout
 
-- Accuracy, precision, recall, F1
-- ROC-AUC and average precision
-- Brier score
-- Expected calibration error (ECE)
-- Calibration table
-- Bootstrap confidence interval for Brier score
-- Strict-JSON `report.json` with `schema_version`
-- Seed stability summary
-- Subgroup performance table
-- Warning rules for small samples, class imbalance, calibration error, seed sensitivity, and small subgroups
-- Permutation importance
-- Optional SHAP integration
-- Feature ablation helpers
-- Train/test overlap + duplicate/constant/high-cardinality/target-correlation warnings
-- Reliability diagram in the HTML report
-- Report schema `0.2`
-- Image corruption suite (blur, noise, brightness, color shift)
-- Image robustness payload + HTML report
-- PyTorch image classifier adapter
-- Grad-CAM heatmap + overlay helper
-- PathMNIST flagship example
-- CI baseline comparison with configurable thresholds
-- Markdown + JSON CI summaries
-- GitHub composite action
-- Docker/papermill notebook runner
-- Baseline report fixtures
-- Multiclass metrics + top-label calibration + per-class table
-- Subgroup accuracy chart
-- Local report server (`evallab serve`)
-- Docs, release workflow, and test workflow
-- Package version `0.5.0`
+```text
+evallab/
+├── src/evallab/        # Python package: metrics, reports, robustness, CI, web server
+├── tests/              # unit tests
+├── examples/           # runnable examples + baseline reports
+├── docs/               # product documentation
+├── web/                # static Vercel demo (HTML/CSS/JS)
+├── action.yml          # GitHub composite action
+└── .github/workflows/  # tests + release workflows
+```
+
+## Development
+
+```bash
+PYTHONPATH=src python -m unittest discover -s tests -v
+```
+
+Current suite: **26 tests passing**.
 
 ## Design principle
 
 EvalLab is **report-first and local-first**. It should make it harder to overclaim and easier to see what a model actually learned.
+
+## License
+
+MIT © Akshara Bharath
