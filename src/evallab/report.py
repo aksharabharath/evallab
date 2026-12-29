@@ -285,3 +285,63 @@ def render_report(
     """Render an HTML evaluation report from raw arrays."""
     payload = build_report_from_arrays(y_true, y_proba, metadata=metadata, n_bins=n_bins, threshold=threshold)
     return render_report_from_payload(payload)
+
+
+def render_image_robustness_report(payload: dict[str, Any]) -> str:
+    """Render a simple HTML report for an image robustness payload."""
+    clean = payload.get("clean") or {}
+    rows = payload.get("corruptions") or []
+    summary = payload.get("summary") or {}
+    table_rows = "".join(
+        "<tr>"
+        f"<td>{html.escape(str(r['corruption']))}</td>"
+        f"<td>{r['severity']}</td>"
+        f"<td>{_fmt(r['accuracy'])}</td>"
+        f"<td>{_fmt(r['macro_f1'])}</td>"
+        f"<td>{_fmt(r['accuracy_delta'])}</td>"
+        f"<td>{_fmt(r['mean_confidence'])}</td>"
+        "</tr>"
+        for r in rows
+    )
+    worst = summary.get("worst_condition")
+    worst_text = "—" if not worst else f"{worst['corruption']} @ severity {worst['severity']} (accuracy {_fmt(worst['accuracy'])})"
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EvalLab Image Robustness Report</title>
+  <style>
+    body {{ margin: 0; padding: 32px; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; background: #0b1020; color: #eef2ff; }}
+    main {{ max-width: 980px; margin: 0 auto; }}
+    h1 {{ margin: 0 0 6px; }}
+    p {{ color: #9aa4c0; }}
+    table {{ width: 100%; border-collapse: collapse; background: #141a2e; border: 1px solid #27304a; border-radius: 12px; overflow: hidden; }}
+    th, td {{ padding: 10px 12px; border-bottom: 1px solid #27304a; text-align: right; }}
+    th:first-child, td:first-child {{ text-align: left; }}
+    th {{ color: #9aa4c0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }}
+    .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0; }}
+    .card {{ background: #141a2e; border: 1px solid #27304a; border-radius: 12px; padding: 14px 16px; }}
+    .label {{ color: #9aa4c0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }}
+    .value {{ font-size: 22px; font-weight: 650; margin-top: 6px; }}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Image Robustness Report</h1>
+  <p>Schema {html.escape(str(payload.get('schema_version', '—')))} · corruption suite: blur, noise, brightness, color shift</p>
+  <section class="grid">
+    <div class="card"><div class="label">Clean accuracy</div><div class="value">{_fmt(clean.get('accuracy'))}</div></div>
+    <div class="card"><div class="label">Clean macro-F1</div><div class="value">{_fmt(clean.get('macro_f1'))}</div></div>
+    <div class="card"><div class="label">Mean corrupted accuracy</div><div class="value">{_fmt(summary.get('mean_accuracy'))}</div></div>
+    <div class="card"><div class="label">Mean accuracy delta</div><div class="value">{_fmt(summary.get('mean_accuracy_delta'))}</div></div>
+  </section>
+  <p>Worst condition: {html.escape(worst_text)}</p>
+  <table>
+    <thead><tr><th>Corruption</th><th>Severity</th><th>Accuracy</th><th>Macro-F1</th><th>Accuracy Δ</th><th>Mean confidence</th></tr></thead>
+    <tbody>{table_rows}</tbody>
+  </table>
+</main>
+</body>
+</html>
+"""

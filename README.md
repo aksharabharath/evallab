@@ -26,6 +26,12 @@ Optional interpretability extra (SHAP):
 pip install -e ".[explain]"
 ```
 
+Optional image extra (PyTorch + Pillow):
+
+```bash
+pip install -e ".[image]"
+```
+
 Generate a demo predictions CSV and report:
 
 ```bash
@@ -112,7 +118,38 @@ You can also attach leakage checks to a report:
 evallab report   --input examples/exoplanet_predictions.csv   --target y_true   --proba y_proba   --seed-column seed   --subgroup-column subgroup   --train-csv train.csv   --test-csv test.csv   --leakage-target is_gas_giant   --features st_teff,st_rad,st_met   --output examples/exoplanet_report.html
 ```
 
-## What Phase 1 + Phase 2 include
+## Phase 3: image robustness
+
+Run the PathMNIST example:
+
+```bash
+python examples/pathmnist_robustness.py
+```
+
+The script downloads `pathmnist.npz` if needed, trains a small CNN on a subset for speed, evaluates **blur, noise, brightness, and color shift** at five severities, writes HTML + JSON reports, and saves a Grad-CAM overlay.
+
+Core API:
+
+```python
+from evallab.image_robustness import (
+    TorchImageClassifierAdapter,
+    evaluate_image_robustness,
+    grad_cam_heatmap,
+    overlay_grad_cam,
+)
+
+adapter = TorchImageClassifierAdapter(model)
+payload = evaluate_image_robustness(adapter.predict_proba, images, labels)
+heatmap, target_class = grad_cam_heatmap(model, image_tensor, model.conv3)
+```
+
+Generated files are ignored by git:
+
+- `examples/pathmnist_robustness.html`
+- `examples/pathmnist_robustness.json`
+- `examples/pathmnist_gradcam.png`
+
+## What Phase 1 + Phase 2 + Phase 3 include
 
 - Accuracy, precision, recall, F1
 - ROC-AUC and average precision
@@ -130,6 +167,11 @@ evallab report   --input examples/exoplanet_predictions.csv   --target y_true   
 - Train/test overlap + duplicate/constant/high-cardinality/target-correlation warnings
 - Reliability diagram in the HTML report
 - Report schema `0.2`
+- Image corruption suite (blur, noise, brightness, color shift)
+- Image robustness payload + HTML report
+- PyTorch image classifier adapter
+- Grad-CAM heatmap + overlay helper
+- PathMNIST flagship example
 
 ## Design principle
 

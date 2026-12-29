@@ -16,3 +16,7 @@ examples/exoplanet_report.html
 evallab_report.json
 examples/exoplanet_model.joblib
 examples/exoplanet_phase2.json
+examples/pathmnist_robustness.json
+examples/pathmnist_robustness.html
+examples/pathmnist_gradcam.png
+pathmnist.npz

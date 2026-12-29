@@ -33,13 +33,15 @@ EvalLab is being built in phases. Each phase should leave the repo with working 
 - Report schema bumped to `0.2`
 - Tests for interpretability and leakage checks
 
-## Phase 3 — Image robustness
+## Phase 3 — Image robustness (done)
 
-- Image classifier adapter
+- Image classifier adapter (`TorchImageClassifierAdapter`)
 - Corruption suite: blur, noise, brightness, color shift
 - Robustness report by corruption severity
-- Grad-CAM hook for image models
+- Grad-CAM hook + overlay helper
 - PathMNIST example as second flagship project
+- Image robustness HTML report
+- Tests for corruption suite, robustness payload, Torch adapter, Grad-CAM
 
 ## Phase 4 — ReproLab CI mode
 
