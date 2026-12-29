@@ -27,7 +27,7 @@ EvalLab packages those checks into one consistent `report.json` contract plus a 
 
 ## Product site
 
-Open **[evallab-tau.vercel.app](https://evallab-tau.vercel.app/)** for the product overview, feature summary, CLI quickstart, CI workflow, and example gallery.
+Open **[evallab-tau.vercel.app](https://evallab-tau.vercel.app/)** for the product overview, feature summary, CLI quickstart, CI workflow, and example gallery. The **Inspect report** modal lets visitors upload an EvalLab JSON report and view it locally in the browser — nothing is uploaded to a server.
 
 ## Quick start
 
