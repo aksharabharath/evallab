@@ -149,7 +149,51 @@ Generated files are ignored by git:
 - `examples/pathmnist_robustness.json`
 - `examples/pathmnist_gradcam.png`
 
-## What Phase 1 + Phase 2 + Phase 3 include
+## Phase 4: ReproLab CI mode
+
+Compare a candidate report against a baseline:
+
+```bash
+evallab ci \
+  --baseline examples/baselines/exoplanet_report.json \
+  --candidate examples/exoplanet_report.json \
+  --markdown evallab_ci.md \
+  --output evallab_ci.json
+```
+
+It exits non-zero on:
+
+- accuracy/F1/ROC-AUC/average-precision drops
+- Brier or ECE increases
+- subgroup accuracy drops
+- leakage warnings (unless `--allow-leakage-warnings`)
+
+Threshold overrides use a JSON file:
+
+```json
+{
+  "accuracy_drop": 0.01,
+  "f1_drop": 0.02,
+  "brier_increase": 0.02,
+  "ece_increase": 0.02,
+  "subgroup_accuracy_drop": 0.05
+}
+```
+
+Run notebooks in Docker via papermill:
+
+```bash
+evallab notebooks \
+  --notebook-dir notebooks \
+  --output-dir executed \
+  --image quay.io/jupyter/scipy-notebook:latest
+```
+
+Use `--dry-run` to print the Docker commands without executing them.
+
+GitHub Action usage is documented in [`docs/github-action-example.yml`](docs/github-action-example.yml). Baseline reports live in [`examples/baselines/`](examples/baselines/).
+
+## What Phase 1 + Phase 2 + Phase 3 + Phase 4 include
 
 - Accuracy, precision, recall, F1
 - ROC-AUC and average precision
@@ -172,6 +216,11 @@ Generated files are ignored by git:
 - PyTorch image classifier adapter
 - Grad-CAM heatmap + overlay helper
 - PathMNIST flagship example
+- CI baseline comparison with configurable thresholds
+- Markdown + JSON CI summaries
+- GitHub composite action
+- Docker/papermill notebook runner
+- Baseline report fixtures
 
 ## Design principle
 

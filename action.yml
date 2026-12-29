@@ -1,0 +1,50 @@
+name: 'EvalLab CI'
+description: 'Compare an EvalLab report against a baseline and fail on metric regressions, calibration drift, or leakage warnings.'
+inputs:
+  baseline:
+    description: 'Path to the baseline EvalLab report.json'
+    required: true
+  candidate:
+    description: 'Path to the candidate EvalLab report.json'
+    required: true
+  config:
+    description: 'Optional JSON file with threshold overrides'
+    required: false
+    default: ''
+  allow-leakage-warnings:
+    description: 'If true, leakage warnings do not fail the check'
+    required: false
+    default: 'false'
+  output:
+    description: 'Path for the CI result JSON'
+    required: false
+    default: 'evallab_ci.json'
+  markdown:
+    description: 'Path for the markdown summary'
+    required: false
+    default: 'evallab_ci.md'
+  github-output:
+    description: 'Optional path for GitHub Actions output variables'
+    required: false
+    default: ''
+runs:
+  using: 'composite'
+  steps:
+    - name: Run EvalLab CI
+      shell: bash
+      env:
+        EVALLAB_BASELINE: ${{ inputs.baseline }}
+        EVALLAB_CANDIDATE: ${{ inputs.candidate }}
+        EVALLAB_CONFIG: ${{ inputs.config }}
+        EVALLAB_ALLOW_LEAKAGE: ${{ inputs.allow-leakage-warnings }}
+        EVALLAB_OUTPUT: ${{ inputs.output }}
+        EVALLAB_MARKDOWN: ${{ inputs.markdown }}
+        EVALLAB_GITHUB_OUTPUT: ${{ inputs.github-output }}
+        EVALLAB_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        python3 -m pip install --quiet "$EVALLAB_ACTION_PATH"
+        args=(ci --baseline "$EVALLAB_BASELINE" --candidate "$EVALLAB_CANDIDATE" --output "$EVALLAB_OUTPUT" --markdown "$EVALLAB_MARKDOWN")
+        if [ -n "$EVALLAB_CONFIG" ]; then args+=(--config "$EVALLAB_CONFIG"); fi
+        if [ "$EVALLAB_ALLOW_LEAKAGE" = "true" ]; then args+=(--allow-leakage-warnings); fi
+        if [ -n "$EVALLAB_GITHUB_OUTPUT" ]; then args+=(--github-output "$EVALLAB_GITHUB_OUTPUT"); fi
+        python3 -m evallab "${args[@]}"

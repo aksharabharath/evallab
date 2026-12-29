@@ -43,13 +43,18 @@ EvalLab is being built in phases. Each phase should leave the repo with working 
 - Image robustness HTML report
 - Tests for corruption suite, robustness payload, Torch adapter, Grad-CAM
 
-## Phase 4 — ReproLab CI mode
+## Phase 4 — ReproLab CI mode (done)
 
-- GitHub Action / `evallab ci` command
+- `evallab ci` command
 - Compare a new `report.json` against a baseline
-- Fail on metric regressions, calibration drift, or leakage warnings
-- Notebook execution in Docker via papermill
-- Baseline storage and markdown PR comments
+- Fail on metric regressions, calibration drift, subgroup drops, or leakage warnings
+- Configurable thresholds JSON
+- Markdown summary + GitHub Actions output
+- GitHub composite action (`action.yml`)
+- Baseline report storage in `examples/baselines/`
+- Docker/papermill notebook runner command (`evallab notebooks`)
+- Example GitHub workflow in `docs/github-action-example.yml`
+- Tests for CI comparison, markdown output, leakage failure, and notebook command building
 
 ## Phase 5 — Product polish
 

@@ -1,0 +1,201 @@
+{
+  "schema_version": "0.1",
+  "metadata": {
+    "title": "EvalLab \u2014 Exoplanet Host-Star Classifier",
+    "subtitle": "Flagship example: gas-giant radius proxy (pl_rade > 6 Earth radii); demo only",
+    "primary_seed": "42",
+    "seed_column": "seed"
+  },
+  "metrics": {
+    "n": 5508,
+    "positive_rate": 0.14923747276688454,
+    "threshold": 0.5,
+    "accuracy": 0.7868554829339143,
+    "precision": 0.3796169630642955,
+    "recall": 0.6751824817518248,
+    "f1": 0.4859894921190893,
+    "brier": 0.1502764451910313,
+    "ece": 0.21195393812329621,
+    "confusion_matrix": {
+      "tn": 3779,
+      "fp": 907,
+      "fn": 267,
+      "tp": 555
+    },
+    "roc_auc": 0.8297371785086394,
+    "average_precision": 0.5224524601933503,
+    "log_loss": 0.4619223101232517,
+    "brier_ci": {
+      "low": 0.14680662268179015,
+      "high": 0.15410816681350553,
+      "mean": 0.15036823078819178,
+      "n_boot": 200,
+      "seed": 42
+    }
+  },
+  "calibration": [
+    {
+      "lower": 0.0,
+      "upper": 0.1,
+      "count": 643,
+      "mean_predicted": 0.047643024490369314,
+      "observed_positive_rate": 0.00933125972006221
+    },
+    {
+      "lower": 0.1,
+      "upper": 0.2,
+      "count": 919,
+      "mean_predicted": 0.15267645640932917,
+      "observed_positive_rate": 0.014145810663764961
+    },
+    {
+      "lower": 0.2,
+      "upper": 0.30000000000000004,
+      "count": 870,
+      "mean_predicted": 0.2480052145583057,
+      "observed_positive_rate": 0.05632183908045977
+    },
+    {
+      "lower": 0.30000000000000004,
+      "upper": 0.4,
+      "count": 848,
+      "mean_predicted": 0.3504305790107751,
+      "observed_positive_rate": 0.11556603773584906
+    },
+    {
+      "lower": 0.4,
+      "upper": 0.5,
+      "count": 766,
+      "mean_predicted": 0.45025057080297387,
+      "observed_positive_rate": 0.13185378590078328
+    },
+    {
+      "lower": 0.5,
+      "upper": 0.6000000000000001,
+      "count": 566,
+      "mean_predicted": 0.5437503619422621,
+      "observed_positive_rate": 0.2137809187279152
+    },
+    {
+      "lower": 0.6000000000000001,
+      "upper": 0.7000000000000001,
+      "count": 420,
+      "mean_predicted": 0.6467810975403553,
+      "observed_positive_rate": 0.32142857142857145
+    },
+    {
+      "lower": 0.7000000000000001,
+      "upper": 0.8,
+      "count": 276,
+      "mean_predicted": 0.7462662054692887,
+      "observed_positive_rate": 0.5181159420289855
+    },
+    {
+      "lower": 0.8,
+      "upper": 0.9,
+      "count": 129,
+      "mean_predicted": 0.844078487541055,
+      "observed_positive_rate": 0.7364341085271318
+    },
+    {
+      "lower": 0.9,
+      "upper": 1.0,
+      "count": 71,
+      "mean_predicted": 0.9353548544380825,
+      "observed_positive_rate": 0.8591549295774648
+    }
+  ],
+  "seed_stability": {
+    "n_seeds": 3,
+    "per_seed": [
+      {
+        "seed": "42",
+        "n": 5508,
+        "accuracy": 0.7868554829339143,
+        "f1": 0.4859894921190893,
+        "brier": 0.1502764451910313,
+        "ece": 0.21195393812329621,
+        "roc_auc": 0.8297371785086394
+      },
+      {
+        "seed": "43",
+        "n": 5508,
+        "accuracy": 0.7852214960058097,
+        "f1": 0.48,
+        "brier": 0.15016922373244765,
+        "ece": 0.21254763606745905,
+        "roc_auc": 0.8299355225951298
+      },
+      {
+        "seed": "44",
+        "n": 5508,
+        "accuracy": 0.783042846768337,
+        "f1": 0.47884866986480595,
+        "brier": 0.1501992332604895,
+        "ece": 0.21135478018086998,
+        "roc_auc": 0.8282933425963137
+      }
+    ],
+    "summary": {
+      "accuracy": {
+        "mean": 0.7850399419026871,
+        "std": 0.0015617874486278907,
+        "min": 0.783042846768337,
+        "max": 0.7868554829339143
+      },
+      "f1": {
+        "mean": 0.4816127206612984,
+        "std": 0.0031303340146967575,
+        "min": 0.47884866986480595,
+        "max": 0.4859894921190893
+      },
+      "brier": {
+        "mean": 0.15021496739465615,
+        "std": 4.516475416872873e-05,
+        "min": 0.15016922373244765,
+        "max": 0.1502764451910313
+      },
+      "ece": {
+        "mean": 0.21195211812387507,
+        "std": 0.00048698307694140005,
+        "min": 0.21135478018086998,
+        "max": 0.21254763606745905
+      },
+      "roc_auc": {
+        "mean": 0.8293220145666943,
+        "std": 0.0007318741290442623,
+        "min": 0.8282933425963137,
+        "max": 0.8299355225951298
+      }
+    }
+  },
+  "subgroups": [
+    {
+      "subgroup": "low_stellar_radius",
+      "n": 2771,
+      "positive_rate": 0.0833634067123782,
+      "accuracy": 0.8780223745940093,
+      "precision": 0.314878892733564,
+      "recall": 0.3939393939393939,
+      "f1": 0.35,
+      "brier": 0.10517815999012087,
+      "ece": 0.17576391078676873,
+      "roc_auc": 0.8056652009407914
+    },
+    {
+      "subgroup": "high_stellar_radius",
+      "n": 2737,
+      "positive_rate": 0.21592985020094996,
+      "accuracy": 0.6945560833028863,
+      "precision": 0.3955669224211424,
+      "recall": 0.7851099830795262,
+      "f1": 0.5260770975056689,
+      "brier": 0.19593495753729476,
+      "ece": 0.2490185819533761,
+      "roc_auc": 0.8141168474618501
+    }
+  ],
+  "warnings": [
+    "High calibration error: ECE=0.212. Probabilities may be unreliable."
+  ]
+}

@@ -1,0 +1,31 @@
+# Example workflow for a repository that stores an EvalLab baseline report.
+# Copy this into .github/workflows/ and adjust the paths.
+name: EvalLab CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  evallab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compare report against baseline
+        uses: aksharabharath/evallab@main
+        with:
+          baseline: baselines/report.json
+          candidate: reports/report.json
+          markdown: evallab_ci.md
+          output: evallab_ci.json
+      - name: Upload CI summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evallab-ci
+          path: |
+            evallab_ci.json
+            evallab_ci.md

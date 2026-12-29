@@ -1,0 +1,263 @@
+{
+  "schema_version": "0.3",
+  "clean": {
+    "n": 1500,
+    "accuracy": 0.5726666666666667,
+    "macro_f1": 0.44162534539115783,
+    "mean_confidence": 0.4520935103098551,
+    "mean_confidence_correct": 0.5611793242733193,
+    "mean_confidence_wrong": 0.30590830875819264
+  },
+  "corruptions": [
+    {
+      "corruption": "blur",
+      "severity": 1,
+      "n": 1500,
+      "accuracy": 0.5726666666666667,
+      "macro_f1": 0.4339533790537245,
+      "mean_confidence": 0.4590998816291491,
+      "mean_confidence_correct": 0.570388410661079,
+      "mean_confidence_wrong": 0.30996283570336475,
+      "accuracy_delta": 0.0,
+      "macro_f1_delta": -0.0076719663374333336
+    },
+    {
+      "corruption": "blur",
+      "severity": 2,
+      "n": 1500,
+      "accuracy": 0.568,
+      "macro_f1": 0.4196437445564729,
+      "mean_confidence": 0.47286122051874796,
+      "mean_confidence_correct": 0.585245671179233,
+      "mean_confidence_wrong": 0.3250964798355176,
+      "accuracy_delta": -0.004666666666666708,
+      "macro_f1_delta": -0.021981600834684922
+    },
+    {
+      "corruption": "blur",
+      "severity": 3,
+      "n": 1500,
+      "accuracy": 0.5673333333333334,
+      "macro_f1": 0.41781164309739804,
+      "mean_confidence": 0.47763697189092635,
+      "mean_confidence_correct": 0.589139737477734,
+      "mean_confidence_wrong": 0.3314291852740183,
+      "accuracy_delta": -0.005333333333333301,
+      "macro_f1_delta": -0.023813702293759786
+    },
+    {
+      "corruption": "blur",
+      "severity": 4,
+      "n": 1500,
+      "accuracy": 0.5666666666666667,
+      "macro_f1": 0.41661345285046386,
+      "mean_confidence": 0.47951301755507786,
+      "mean_confidence_correct": 0.5911947900582762,
+      "mean_confidence_wrong": 0.3334676227432031,
+      "accuracy_delta": -0.006000000000000005,
+      "macro_f1_delta": -0.02501189254069397
+    },
+    {
+      "corruption": "blur",
+      "severity": 5,
+      "n": 1500,
+      "accuracy": 0.564,
+      "macro_f1": 0.4137886207937004,
+      "mean_confidence": 0.48040502778689065,
+      "mean_confidence_correct": 0.5940266359535796,
+      "mean_confidence_wrong": 0.3334266172226416,
+      "accuracy_delta": -0.008666666666666711,
+      "macro_f1_delta": -0.027836724597457452
+    },
+    {
+      "corruption": "noise",
+      "severity": 1,
+      "n": 1500,
+      "accuracy": 0.5373333333333333,
+      "macro_f1": 0.42089996687172215,
+      "mean_confidence": 0.43816036596894264,
+      "mean_confidence_correct": 0.5547712631800926,
+      "mean_confidence_wrong": 0.30273041906377424,
+      "accuracy_delta": -0.03533333333333333,
+      "macro_f1_delta": -0.020725378519435678
+    },
+    {
+      "corruption": "noise",
+      "severity": 2,
+      "n": 1500,
+      "accuracy": 0.472,
+      "macro_f1": 0.3897007321249555,
+      "mean_confidence": 0.4159401143391927,
+      "mean_confidence_correct": 0.5211642443249791,
+      "mean_confidence_wrong": 0.3218761193518988,
+      "accuracy_delta": -0.10066666666666668,
+      "macro_f1_delta": -0.051924613266202346
+    },
+    {
+      "corruption": "noise",
+      "severity": 3,
+      "n": 1500,
+      "accuracy": 0.37666666666666665,
+      "macro_f1": 0.35556153433149645,
+      "mean_confidence": 0.4109434826374054,
+      "mean_confidence_correct": 0.4885945568042519,
+      "mean_confidence_wrong": 0.36402064102856235,
+      "accuracy_delta": -0.196,
+      "macro_f1_delta": -0.08606381105966138
+    },
+    {
+      "corruption": "noise",
+      "severity": 4,
+      "n": 1500,
+      "accuracy": 0.26266666666666666,
+      "macro_f1": 0.2635816111756648,
+      "mean_confidence": 0.43317531858881314,
+      "mean_confidence_correct": 0.5068091239950379,
+      "mean_confidence_wrong": 0.4069441076213154,
+      "accuracy_delta": -0.31,
+      "macro_f1_delta": -0.17804373421549302
+    },
+    {
+      "corruption": "noise",
+      "severity": 5,
+      "n": 1500,
+      "accuracy": 0.19,
+      "macro_f1": 0.1726644641977359,
+      "mean_confidence": 0.4785023624400298,
+      "mean_confidence_correct": 0.579740358078689,
+      "mean_confidence_wrong": 0.45475517827787515,
+      "accuracy_delta": -0.38266666666666665,
+      "macro_f1_delta": -0.26896088119342193
+    },
+    {
+      "corruption": "brightness",
+      "severity": 1,
+      "n": 1500,
+      "accuracy": 0.3333333333333333,
+      "macro_f1": 0.21422485421986803,
+      "mean_confidence": 0.4760758813818296,
+      "mean_confidence_correct": 0.6647623808383941,
+      "mean_confidence_wrong": 0.38173263165354726,
+      "accuracy_delta": -0.23933333333333334,
+      "macro_f1_delta": -0.2274004911712898
+    },
+    {
+      "corruption": "brightness",
+      "severity": 2,
+      "n": 1500,
+      "accuracy": 0.112,
+      "macro_f1": 0.02570615085641976,
+      "mean_confidence": 0.7296483728289604,
+      "mean_confidence_correct": 0.9850571217636267,
+      "mean_confidence_wrong": 0.6974346567471106,
+      "accuracy_delta": -0.46066666666666667,
+      "macro_f1_delta": -0.4159191945347381
+    },
+    {
+      "corruption": "brightness",
+      "severity": 3,
+      "n": 1500,
+      "accuracy": 0.11066666666666666,
+      "macro_f1": 0.0221421902094171,
+      "mean_confidence": 0.9565189054012299,
+      "mean_confidence_correct": 0.9944876001541874,
+      "mean_confidence_wrong": 0.95179416527455,
+      "accuracy_delta": -0.46199999999999997,
+      "macro_f1_delta": -0.41948315518174073
+    },
+    {
+      "corruption": "brightness",
+      "severity": 4,
+      "n": 1500,
+      "accuracy": 0.11066666666666666,
+      "macro_f1": 0.0221421902094171,
+      "mean_confidence": 0.9872008306980133,
+      "mean_confidence_correct": 0.9961151390908712,
+      "mean_confidence_wrong": 0.9860915539414807,
+      "accuracy_delta": -0.46199999999999997,
+      "macro_f1_delta": -0.41948315518174073
+    },
+    {
+      "corruption": "brightness",
+      "severity": 5,
+      "n": 1500,
+      "accuracy": 0.11066666666666666,
+      "macro_f1": 0.0221421902094171,
+      "mean_confidence": 0.9943860763311386,
+      "mean_confidence_correct": 0.9971993684050549,
+      "mean_confidence_wrong": 0.9940359965078477,
+      "accuracy_delta": -0.46199999999999997,
+      "macro_f1_delta": -0.41948315518174073
+    },
+    {
+      "corruption": "color_shift",
+      "severity": 1,
+      "n": 1500,
+      "accuracy": 0.20666666666666667,
+      "macro_f1": 0.14049666988807294,
+      "mean_confidence": 0.494870522548755,
+      "mean_confidence_correct": 0.6630834474678963,
+      "mean_confidence_wrong": 0.45105034883032324,
+      "accuracy_delta": -0.366,
+      "macro_f1_delta": -0.30112867550308486
+    },
+    {
+      "corruption": "color_shift",
+      "severity": 2,
+      "n": 1500,
+      "accuracy": 0.246,
+      "macro_f1": 0.17950445517368352,
+      "mean_confidence": 0.47034170494476957,
+      "mean_confidence_correct": 0.6263971713984885,
+      "mean_confidence_wrong": 0.41942705673838376,
+      "accuracy_delta": -0.32666666666666666,
+      "macro_f1_delta": -0.2621208902174743
+    },
+    {
+      "corruption": "color_shift",
+      "severity": 3,
+      "n": 1500,
+      "accuracy": 0.18533333333333332,
+      "macro_f1": 0.1287939899638916,
+      "mean_confidence": 0.5179213780760765,
+      "mean_confidence_correct": 0.702303845354979,
+      "mean_confidence_wrong": 0.4759751211992067,
+      "accuracy_delta": -0.3873333333333333,
+      "macro_f1_delta": -0.31283135542726626
+    },
+    {
+      "corruption": "color_shift",
+      "severity": 4,
+      "n": 1500,
+      "accuracy": 0.17666666666666667,
+      "macro_f1": 0.08054646653797654,
+      "mean_confidence": 0.817575431128343,
+      "mean_confidence_correct": 0.8137832892390917,
+      "mean_confidence_wrong": 0.818389129590409,
+      "accuracy_delta": -0.396,
+      "macro_f1_delta": -0.3610788788531813
+    },
+    {
+      "corruption": "color_shift",
+      "severity": 5,
+      "n": 1500,
+      "accuracy": 0.11266666666666666,
+      "macro_f1": 0.024473084772754356,
+      "mean_confidence": 0.9204119925101598,
+      "mean_confidence_correct": 0.9840961084563351,
+      "mean_confidence_wrong": 0.9123258801172945,
+      "accuracy_delta": -0.45999999999999996,
+      "macro_f1_delta": -0.4171522606184035
+    }
+  ],
+  "summary": {
+    "n_conditions": 20,
+    "mean_accuracy": 0.31910000000000005,
+    "mean_accuracy_delta": -0.2535666666666666,
+    "worst_condition": {
+      "corruption": "brightness",
+      "severity": 3,
+      "accuracy": 0.11066666666666666
+    }
+  }
+}

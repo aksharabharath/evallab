@@ -9,9 +9,11 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+from .ci import compare_reports, format_markdown, load_json, load_thresholds, write_github_output
 from .evaluate import build_report_from_dataframe, write_report_json
 from .interpret import permutation_importance_report, shap_summary
 from .leakage import leakage_checks
+from .notebooks import run_notebooks_in_docker
 from .report import render_report_from_payload
 
 
@@ -114,6 +116,64 @@ def _cmd_explain(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_ci(args: argparse.Namespace) -> int:
+    baseline = load_json(args.baseline)
+    candidate = load_json(args.candidate)
+    thresholds = load_thresholds(args.config)
+    result = compare_reports(
+        baseline,
+        candidate,
+        thresholds=thresholds,
+        allow_leakage_warnings=args.allow_leakage_warnings,
+    )
+    result["baseline_path"] = str(args.baseline)
+    result["candidate_path"] = str(args.candidate)
+    if args.output:
+        write_report_json(result, args.output)
+        print(f"Wrote {args.output}")
+    markdown = format_markdown(result, args.baseline, args.candidate)
+    if args.markdown:
+        Path(args.markdown).write_text(markdown, encoding="utf-8")
+        print(f"Wrote {args.markdown}")
+    if args.github_output:
+        write_github_output(result, args.github_output)
+    print(markdown)
+    return 0 if result["passed"] else 1
+
+
+def _parse_parameters(values: list[str] | None) -> dict[str, str]:
+    params: dict[str, str] = {}
+    for item in values or []:
+        if "=" not in item:
+            raise SystemExit(f"Parameter must be key=value, got {item!r}")
+        key, value = item.split("=", 1)
+        params[key.strip()] = value
+    return params
+
+
+def _cmd_notebooks(args: argparse.Namespace) -> int:
+    if args.notebook:
+        notebooks = args.notebook
+    elif args.notebook_dir:
+        notebooks = sorted(Path(args.notebook_dir).glob("*.ipynb"))
+    else:
+        raise SystemExit("Provide --notebook or --notebook-dir")
+    if not notebooks:
+        raise SystemExit("No notebooks found")
+    commands = run_notebooks_in_docker(
+        notebooks,
+        args.output_dir,
+        image=args.image,
+        mount_dir=args.mount_dir,
+        parameters=_parse_parameters(args.parameter),
+        timeout=args.timeout,
+        dry_run=args.dry_run,
+    )
+    if not args.dry_run:
+        print(f"Executed {len(commands)} notebook(s) into {args.output_dir}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="evallab", description="Scientific ML evaluation reports.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -156,6 +216,27 @@ def build_parser() -> argparse.ArgumentParser:
     explain.add_argument("--max-shap-samples", type=int, default=200)
     explain.add_argument("--skip-shap", action="store_true")
     explain.set_defaults(func=_cmd_explain)
+
+    ci = sub.add_parser("ci", help="Compare a candidate report.json against a baseline and fail on regressions.")
+    ci.add_argument("--baseline", required=True, help="Baseline EvalLab report.json.")
+    ci.add_argument("--candidate", required=True, help="Candidate EvalLab report.json.")
+    ci.add_argument("--config", default=None, help="Optional JSON file with threshold overrides.")
+    ci.add_argument("--allow-leakage-warnings", action="store_true", help="Do not fail on leakage warnings.")
+    ci.add_argument("--output", default=None, help="Optional JSON output path for CI result.")
+    ci.add_argument("--markdown", default=None, help="Optional markdown summary path.")
+    ci.add_argument("--github-output", default=None, help="Optional GitHub Actions output file.")
+    ci.set_defaults(func=_cmd_ci)
+
+    notebooks = sub.add_parser("notebooks", help="Run notebooks in Docker via papermill.")
+    notebooks.add_argument("--notebook", action="append", default=None, help="Notebook path (repeatable).")
+    notebooks.add_argument("--notebook-dir", default=None, help="Directory of *.ipynb notebooks.")
+    notebooks.add_argument("--output-dir", default="executed", help="Directory for executed notebooks.")
+    notebooks.add_argument("--image", default="quay.io/jupyter/scipy-notebook:latest", help="Docker image with papermill.")
+    notebooks.add_argument("--mount-dir", default=".", help="Directory mounted to /workspace in the container.")
+    notebooks.add_argument("--parameter", action="append", default=None, help="Papermill parameter key=value (repeatable).")
+    notebooks.add_argument("--timeout", type=int, default=None)
+    notebooks.add_argument("--dry-run", action="store_true", help="Print Docker commands without running them.")
+    notebooks.set_defaults(func=_cmd_notebooks)
     return parser
 
 
