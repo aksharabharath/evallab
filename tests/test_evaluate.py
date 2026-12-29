@@ -26,7 +26,7 @@ class EvaluateTests(unittest.TestCase):
             seed_col="seed",
             metadata={"title": "Test"},
         )
-        self.assertEqual(payload["schema_version"], "0.1")
+        self.assertEqual(payload["schema_version"], "0.2")
         self.assertEqual(payload["metadata"]["title"], "Test")
         self.assertEqual(payload["metadata"]["primary_seed"], "42")
         self.assertIn("metrics", payload)
@@ -41,7 +41,7 @@ class EvaluateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = write_report_json(payload, Path(tmp) / "report.json")
             loaded = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(loaded["schema_version"], "0.1")
+        self.assertEqual(loaded["schema_version"], "0.2")
         self.assertIn("seed_stability", loaded)
 
     def test_missing_column_raises(self) -> None:

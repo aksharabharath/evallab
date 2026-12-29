@@ -12,7 +12,7 @@ EvalLab is being built in phases. Each phase should leave the repo with working 
 
 ## Phase 1 — Core report contract (done)
 
-- `report.json` payload with `schema_version: "0.1"`
+- `report.json` payload with `schema_version`
 - Strict JSON output alongside HTML
 - Seed stability section
 - Subgroup performance section
@@ -20,15 +20,18 @@ EvalLab is being built in phases. Each phase should leave the repo with working 
 - Exoplanet flagship example (3 seeds + stellar-radius subgroup split)
 - Tests for report payload and JSON serialization
 
-## Phase 2 — Interpretability + leakage checks
+## Phase 2 — Interpretability + leakage checks (done)
 
-- Permutation importance
-- Optional SHAP integration
-- Feature ablation helpers
-- Train/test overlap detection
-- Duplicate-row and target-leakage warnings
-- Calibration improvements: reliability table + optional reliability diagram
-- `report.json` schema version bump if needed
+- Permutation importance report
+- Optional SHAP integration with graceful fallback
+- Feature ablation via cross-validated retraining
+- Train/test exact-row overlap detection
+- Duplicate-row, constant-feature, high-cardinality, and near-perfect target-correlation warnings
+- Reliability diagram in the HTML report
+- `evallab check` and `evallab explain` CLI commands
+- Exoplanet Phase 2 example
+- Report schema bumped to `0.2`
+- Tests for interpretability and leakage checks
 
 ## Phase 3 — Image robustness
 

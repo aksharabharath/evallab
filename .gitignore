@@ -14,3 +14,5 @@ examples/exoplanet_predictions.csv
 examples/exoplanet_report.json
 examples/exoplanet_report.html
 evallab_report.json
+examples/exoplanet_model.joblib
+examples/exoplanet_phase2.json

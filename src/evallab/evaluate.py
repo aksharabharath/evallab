@@ -17,7 +17,7 @@ import pandas as pd
 
 from .metrics import calibration_table, compute_binary_metrics
 
-SCHEMA_VERSION = "0.1"
+SCHEMA_VERSION = "0.2"
 
 
 def _json_safe(value: Any) -> Any:
@@ -127,6 +127,9 @@ def _warnings(payload: dict[str, Any]) -> list[str]:
     for row in payload.get("subgroups", []):
         if row["n"] < 30:
             warnings.append(f"Small subgroup: {row['subgroup']} has n={row['n']}.")
+    leakage = payload.get("leakage")
+    if leakage:
+        warnings.extend(leakage.get("warnings", []))
     return warnings
 
 
@@ -139,6 +142,7 @@ def build_report_from_dataframe(
     metadata: dict[str, Any] | None = None,
     n_bins: int = 10,
     threshold: float = 0.5,
+    leakage_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a strict-JSON-serializable report payload from a predictions table.
 
@@ -176,6 +180,7 @@ def build_report_from_dataframe(
         "calibration": calibration_table(y_true, y_proba, n_bins=n_bins),
         "seed_stability": seed_stability(df, target_col, proba_col, seed_col, threshold=threshold) if seed_col else None,
         "subgroups": subgroup_metrics(primary_df, target_col, proba_col, subgroup_col, threshold=threshold) if subgroup_col else [],
+        "leakage": leakage_report,
         "warnings": [],
     }
     payload["warnings"] = _warnings(payload)
@@ -188,6 +193,7 @@ def build_report_from_arrays(
     metadata: dict[str, Any] | None = None,
     n_bins: int = 10,
     threshold: float = 0.5,
+    leakage_report: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     df = pd.DataFrame({"y_true": y_true, "y_proba": y_proba})
     return build_report_from_dataframe(
@@ -195,6 +201,7 @@ def build_report_from_arrays(
         metadata=metadata,
         n_bins=n_bins,
         threshold=threshold,
+        leakage_report=leakage_report,
     )
 
 

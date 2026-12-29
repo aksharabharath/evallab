@@ -116,6 +116,66 @@ def _warnings_section(payload: dict[str, Any]) -> str:
 """
 
 
+def _leakage_section(payload: dict[str, Any]) -> str:
+    leakage = payload.get("leakage")
+    if not leakage:
+        return ""
+    overlap = leakage.get("overlap") or {}
+    warnings = leakage.get("warnings") or []
+    warning_html = "".join(f"<li>{html.escape(w)}</li>" for w in warnings)
+    return f"""
+  <h2>Leakage &amp; dataset hygiene</h2>
+  <section class="grid">
+    <div class="card"><div class="label">Train/test overlap</div><div class="value">{overlap.get('overlap_count', 0)}</div></div>
+    <div class="card"><div class="label">Overlap rate</div><div class="value">{_fmt(overlap.get('overlap_rate', 0.0))}</div></div>
+    <div class="card"><div class="label">Train duplicates</div><div class="value">{overlap.get('train_duplicate_rows', 0)}</div></div>
+    <div class="card"><div class="label">Test duplicates</div><div class="value">{overlap.get('test_duplicate_rows', 0)}</div></div>
+  </section>
+  <ul class="warnings">
+{warning_html or '<li>No leakage warnings.</li>'}
+  </ul>
+"""
+
+
+def _reliability_svg(payload: dict[str, Any]) -> str:
+    calibration = [
+        b for b in (payload.get("calibration") or [])
+        if b.get("count", 0) > 0 and b.get("mean_predicted") is not None and b.get("observed_positive_rate") is not None
+    ]
+    if not calibration:
+        return ""
+    width, height, pad = 420, 240, 38
+    plot_w, plot_h = width - 2 * pad, height - 2 * pad
+
+    def sx(x: float) -> float:
+        return pad + float(x) * plot_w
+
+    def sy(y: float) -> float:
+        return height - pad - float(y) * plot_h
+
+    points = " ".join(
+        f"{sx(b['mean_predicted']):.1f},{sy(b['observed_positive_rate']):.1f}"
+        for b in calibration
+    )
+    circles = "".join(
+        f'<circle cx="{sx(b["mean_predicted"]):.1f}" cy="{sy(b["observed_positive_rate"]):.1f}" r="4" fill="var(--accent)" />'
+        for b in calibration
+    )
+    return f"""
+  <div class="chart">
+    <svg viewBox="0 0 {width} {height}" role="img" aria-label="Reliability diagram">
+      <line x1="{pad}" y1="{height - pad}" x2="{width - pad}" y2="{pad}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1" />
+      <line x1="{pad}" y1="{height - pad}" x2="{width - pad}" y2="{height - pad}" stroke="var(--border)" stroke-width="1" />
+      <line x1="{pad}" y1="{pad}" x2="{pad}" y2="{height - pad}" stroke="var(--border)" stroke-width="1" />
+      <polyline points="{points}" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+      {circles}
+      <text x="{width / 2:.1f}" y="{height - 8}" text-anchor="middle" fill="var(--muted)" font-size="11">Mean predicted probability</text>
+      <text x="12" y="{height / 2:.1f}" text-anchor="middle" fill="var(--muted)" font-size="11" transform="rotate(-90 12 {height / 2:.1f})">Observed positive rate</text>
+    </svg>
+  </div>
+"""
+
+
 def render_report_from_payload(payload: dict[str, Any]) -> str:
     """Render a self-contained HTML report from an EvalLab report payload."""
     metrics = payload["metrics"]
@@ -175,6 +235,8 @@ def render_report_from_payload(payload: dict[str, Any]) -> str:
     .warnings {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px 14px 34px; }}
     .warnings li {{ margin: 6px 0; }}
     code {{ background: rgba(127,127,127,.18); padding: 2px 5px; border-radius: 5px; }}
+    .chart {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 14px; }}
+    .chart svg {{ width: 100%; max-width: 520px; display: block; margin: 0 auto; }}
   </style>
 </head>
 <body>
@@ -195,6 +257,7 @@ def render_report_from_payload(payload: dict[str, Any]) -> str:
 {rows_html}
     </tbody>
   </table>
+  {_reliability_svg(payload)}
 
   <p class="note">
     Brier score 95% bootstrap CI: <code>{_fmt(brier_ci.get('low'))} – {_fmt(brier_ci.get('high'))}</code>.
@@ -205,6 +268,7 @@ def render_report_from_payload(payload: dict[str, Any]) -> str:
 
   {_seed_section(payload)}
   {_subgroup_section(payload)}
+  {_leakage_section(payload)}
 </main>
 </body>
 </html>

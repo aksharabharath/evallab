@@ -20,6 +20,12 @@ source .venv/bin/activate
 pip install -e .
 ```
 
+Optional interpretability extra (SHAP):
+
+```bash
+pip install -e ".[explain]"
+```
+
 Generate a demo predictions CSV and report:
 
 ```bash
@@ -78,7 +84,35 @@ This downloads the public train/test split from the exoplanet project, trains a 
 - `examples/exoplanet_report.html` (ignored by git)
 - `examples/exoplanet_report.json` (ignored by git)
 
-## What Phase 1 includes
+## Phase 2: interpretability + leakage checks
+
+Check train/test overlap and simple leakage risks:
+
+```bash
+evallab check   --train-csv train.csv   --test-csv test.csv   --target is_gas_giant   --features st_teff,st_rad,st_met   --output leakage_report.json
+```
+
+Compute permutation importance and optional SHAP summary for a saved model:
+
+```bash
+evallab explain   --train-csv train.csv   --target is_gas_giant   --model model.joblib   --features st_teff,st_rad,st_met   --output explain_report.json
+```
+
+Run the full Phase 2 exoplanet example:
+
+```bash
+python examples/exoplanet_phase2.py
+```
+
+It writes `examples/exoplanet_phase2.json` and `examples/exoplanet_model.joblib` (both ignored by git). The example computes permutation importance, feature ablation, SHAP (or a clear unavailable message), and leakage checks.
+
+You can also attach leakage checks to a report:
+
+```bash
+evallab report   --input examples/exoplanet_predictions.csv   --target y_true   --proba y_proba   --seed-column seed   --subgroup-column subgroup   --train-csv train.csv   --test-csv test.csv   --leakage-target is_gas_giant   --features st_teff,st_rad,st_met   --output examples/exoplanet_report.html
+```
+
+## What Phase 1 + Phase 2 include
 
 - Accuracy, precision, recall, F1
 - ROC-AUC and average precision
@@ -90,6 +124,12 @@ This downloads the public train/test split from the exoplanet project, trains a 
 - Seed stability summary
 - Subgroup performance table
 - Warning rules for small samples, class imbalance, calibration error, seed sensitivity, and small subgroups
+- Permutation importance
+- Optional SHAP integration
+- Feature ablation helpers
+- Train/test overlap + duplicate/constant/high-cardinality/target-correlation warnings
+- Reliability diagram in the HTML report
+- Report schema `0.2`
 
 ## Design principle
 
