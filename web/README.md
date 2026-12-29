@@ -1,11 +1,6 @@
-# EvalLab web demo
+# EvalLab product site
 
-Static, local-first demo for EvalLab.
-
-- View sample reports: exoplanet, multiclass, PathMNIST robustness
-- Upload an EvalLab `report.json`
-- Evaluate a binary or multiclass predictions CSV in the browser
-- No server-side upload or data storage
+Static product landing page for EvalLab.
 
 Deploy with Vercel from this directory:
 

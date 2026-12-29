@@ -27,7 +27,7 @@
 ### Product polish
 - Multiclass metrics, per-class tables, top-label calibration
 - Local report server (`evallab serve`)
-- Static Vercel demo with browser-side report viewer + CSV evaluator
+- Static Vercel product site
 - Docs, changelog, contributing guide, security policy, release workflow
 
 ## Next

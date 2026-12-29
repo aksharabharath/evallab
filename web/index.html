@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="EvalLab turns model predictions into trustworthy evaluation reports: calibration, robustness, subgroup performance, interpretability, and CI checks.">
+  <meta name="description" content="EvalLab turns model predictions into trustworthy evaluation reports: calibration, robustness, subgroup performance, leakage checks, interpretability, and CI.">
   <title>EvalLab — Evaluation reports you can defend</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -15,13 +15,12 @@
         <span>EvalLab</span>
       </a>
       <nav class="nav-links">
-        <a href="#demo">Live demo</a>
         <a href="#features">Features</a>
-        <a href="#cli">CLI</a>
-        <a href="#workflow">CI</a>
-        <a href="#docs">Docs</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#ci">CI</a>
+        <a href="#examples">Examples</a>
       </nav>
-      <a class="btn btn-small" href="#demo">Try the demo</a>
+      <a class="btn btn-small" href="#quickstart">Get started</a>
     </div>
   </header>
 
@@ -31,12 +30,12 @@
         <div>
           <span class="eyebrow">v0.5.0 · local-first · CI-ready</span>
           <h1>Ship models you can <span class="gradient-text">actually defend.</span></h1>
-          <p class="lede">EvalLab turns predictions into a clear, reproducible report: calibration, seed stability, subgroup performance, leakage warnings, interpretability, image robustness, and baseline comparisons.</p>
+          <p class="lede">EvalLab turns predictions into one clear, reproducible report: calibration, seed stability, subgroup performance, leakage checks, interpretability, image robustness, and baseline comparisons.</p>
           <div class="hero-actions">
-            <a class="btn" href="#demo">Open the live demo</a>
-            <a class="btn btn-secondary" href="#cli">Install the CLI</a>
+            <a class="btn" href="#quickstart">Install the CLI</a>
+            <a class="btn btn-secondary" href="#features">See what it checks</a>
           </div>
-          <p class="hero-note">No data leaves your browser in the demo. No account. No dashboard bloat.</p>
+          <p class="hero-note">No account. No dashboard bloat. No data leaves your machine.</p>
         </div>
         <div class="hero-card">
           <div class="terminal">
@@ -55,45 +54,13 @@
       </div>
     </section>
 
-    <section class="section" id="demo">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <span class="eyebrow">Live demo</span>
-            <h2>Drop in a report or predictions CSV</h2>
-          </div>
-          <p>Everything runs client-side. Try a sample report, upload an EvalLab JSON report, or evaluate a binary/multiclass predictions CSV right here.</p>
-        </div>
-
-        <div class="demo-shell">
-          <div class="demo-toolbar">
-            <div class="sample-buttons">
-              <button class="btn btn-secondary btn-small" data-sample="exoplanet_report.json">Exoplanet baseline</button>
-              <button class="btn btn-secondary btn-small" data-sample="multiclass_report.json">Multiclass demo</button>
-              <button class="btn btn-secondary btn-small" data-sample="pathmnist_robustness.json">PathMNIST robustness</button>
-            </div>
-            <span class="small-muted">Static demo · no server-side upload</span>
-          </div>
-          <div class="demo-grid">
-            <aside>
-              <div class="dropzone" id="dropzone">
-                <h3>Upload a file</h3>
-                <p>JSON report, or CSV with <code>y_true</code> + <code>y_proba</code> / <code>proba_*</code> columns.</p>
-                <button class="btn btn-small" id="chooseFile">Choose file</button>
-                <input type="file" id="fileInput" accept=".json,.csv,application/json,text/csv" hidden>
-              </div>
-              <p class="privacy-note">Your file is parsed in the browser. Nothing is uploaded to a server.</p>
-            </aside>
-            <section class="report-panel" id="reportPanel" aria-live="polite">
-              <div class="empty-state">
-                <div>
-                  <strong>No report loaded yet</strong>
-                  Pick a sample above, or upload an EvalLab report / predictions CSV.
-                </div>
-              </div>
-            </section>
-          </div>
-        </div>
+    <section class="metrics-strip">
+      <div class="container metrics-inner">
+        <div><strong>Calibration</strong><span>Brier · ECE · reliability</span></div>
+        <div><strong>Stability</strong><span>seeds · subgroups</span></div>
+        <div><strong>Leakage</strong><span>overlap · duplicates</span></div>
+        <div><strong>Robustness</strong><span>corruptions · Grad-CAM</span></div>
+        <div><strong>CI</strong><span>baseline · regressions</span></div>
       </div>
     </section>
 
@@ -109,27 +76,25 @@
         <div class="feature-grid">
           <article class="feature-card"><div class="icon">◎</div><h3>Calibration</h3><p>Brier score, ECE, reliability bins, and a reliability diagram — so you know whether predicted probabilities mean anything.</p></article>
           <article class="feature-card"><div class="icon">⟁</div><h3>Seed stability</h3><p>Compare metrics across model seeds and surface sensitivity instead of hiding it behind one run.</p></article>
-          <article class="feature-card"><div class="icon">◫</div><h3>Subgroup performance</h3><p>See where the model works and where it breaks down across slices of your data.</p></article>
-          <article class="feature-card"><div class="icon">⌁</div><h3>Leakage checks</h3><p>Train/test overlap, duplicates, constant features, ID-like columns, and near-perfect target correlation warnings.</p></article>
+          <article class="feature-card"><div class="icon">◫</div><h3>Subgroups & leakage</h3><p>See where the model breaks down across slices, and catch train/test overlap, duplicates, and target-correlation red flags.</p></article>
+          <article class="feature-card"><div class="icon">⌁</div><h3>Interpretability</h3><p>Permutation importance, optional SHAP, and feature ablation helpers — without turning your report into a notebook.</p></article>
           <article class="feature-card"><div class="icon">◈</div><h3>Image robustness</h3><p>Blur, noise, brightness, and color-shift severity curves for image classifiers — with Grad-CAM hooks.</p></article>
-          <article class="feature-card"><div class="icon">⚙</div><h3>CI mode</h3><p>Compare a candidate report to a baseline, fail on metric regressions or calibration drift, and emit markdown for PRs.</p></article>
-          <article class="feature-card"><div class="icon">▦</div><h3>Multiclass</h3><p>Macro/weighted F1, per-class precision/recall/support, top-label calibration, and confusion matrices.</p></article>
-          <article class="feature-card"><div class="icon">⌂</div><h3>Local-first</h3><p>Use the CLI, a static report, or a local server. No mandatory cloud account or hosted data store.</p></article>
+          <article class="feature-card"><div class="icon">⚙</div><h3>CI mode</h3><p>Compare a candidate report to a baseline, fail on regressions or calibration drift, and emit markdown for PRs.</p></article>
         </div>
       </div>
     </section>
 
-    <section class="section" id="cli">
+    <section class="section" id="quickstart">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Developer workflow</span>
-            <h2>A CLI that fits into your repo</h2>
+            <span class="eyebrow">Quickstart</span>
+            <h2>From predictions to a report in one command</h2>
           </div>
-          <p>Install locally, generate reports from predictions, and compare every change against a stored baseline.</p>
+          <p>Install from source, generate HTML + JSON, then compare every change against a baseline.</p>
         </div>
-        <div class="hero-grid">
-          <div class="code-block"><span class="prompt">$</span> pip install -e .<br><br><span class="prompt">$</span> evallab report \<br>&nbsp;&nbsp;--input predictions.csv \<br>&nbsp;&nbsp;--target y_true \<br>&nbsp;&nbsp;--proba y_proba \<br>&nbsp;&nbsp;--seed-column seed \<br>&nbsp;&nbsp;--subgroup-column subgroup \<br>&nbsp;&nbsp;--output report.html<br><br><span class="prompt">$</span> evallab ci \<br>&nbsp;&nbsp;--baseline baselines/report.json \<br>&nbsp;&nbsp;--candidate report.json \<br>&nbsp;&nbsp;--markdown evallab_ci.md</div>
+        <div class="quickstart-grid">
+          <div class="code-block"><span class="prompt">$</span> git clone https://github.com/aksharabharath/evallab.git<br><span class="prompt">$</span> cd evallab<br><span class="prompt">$</span> pip install -e .<br><br><span class="prompt">$</span> evallab report \<br>&nbsp;&nbsp;--input predictions.csv \<br>&nbsp;&nbsp;--target y_true \<br>&nbsp;&nbsp;--proba y_proba \<br>&nbsp;&nbsp;--seed-column seed \<br>&nbsp;&nbsp;--subgroup-column subgroup \<br>&nbsp;&nbsp;--output report.html<br><br><span class="prompt">$</span> evallab ci \<br>&nbsp;&nbsp;--baseline baselines/report.json \<br>&nbsp;&nbsp;--candidate report.json \<br>&nbsp;&nbsp;--markdown evallab_ci.md</div>
           <div class="hero-card">
             <div class="terminal">
               <div><span class="cmd">report.json</span> → <span class="ok">metrics</span>, calibration, subgroups</div>
@@ -139,7 +104,7 @@
               <div><span class="cmd">evallab notebooks</span> → Docker/papermill runner</div>
               <div><span class="cmd">evallab serve</span> → local report server</div>
               <br>
-              <div class="muted">Install extras:</div>
+              <div class="muted">Optional extras</div>
               <div><span class="cmd">pip install -e ".[explain,image]"</span></div>
             </div>
           </div>
@@ -147,7 +112,7 @@
       </div>
     </section>
 
-    <section class="section" id="workflow">
+    <section class="section" id="ci">
       <div class="container">
         <div class="section-head">
           <div>
@@ -164,11 +129,11 @@
       </div>
     </section>
 
-    <section class="section" id="docs">
+    <section class="section" id="examples">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="eyebrow">Docs & examples</span>
+            <span class="eyebrow">Examples & docs</span>
             <h2>Start with the workflow you already have</h2>
           </div>
           <p>Examples cover tabular classification, multiclass, interpretability, leakage checks, image robustness, and CI.</p>
@@ -185,11 +150,9 @@
 
   <footer>
     <div class="container footer-inner">
-      <div><strong style="color:var(--text)">EvalLab</strong> · scientific ML evaluation reports · built by Akshara Bharath</div>
-      <div>Local-first · CLI · GitHub Action · Vercel demo</div>
+      <div><strong style="color:var(--text)">EvalLab</strong> · evaluation reports you can defend · built by Akshara Bharath</div>
+      <div>Local-first · CLI · GitHub Action · MIT</div>
     </div>
   </footer>
-
-  <script src="app.js"></script>
 </body>
 </html>

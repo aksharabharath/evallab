@@ -4,7 +4,7 @@
 
 EvalLab turns model predictions into a clear, reproducible report: calibration, seed stability, subgroup performance, leakage checks, interpretability, image robustness, and CI-ready baseline comparisons.
 
-[**Live demo →**](https://evallab-tau.vercel.app/) · [CLI docs](docs/cli.md) · [Report schema](docs/report-schema.md) · [GitHub Action](docs/github-action-example.yml)
+[**Product site →**](https://evallab-tau.vercel.app/) · [CLI docs](docs/cli.md) · [Report schema](docs/report-schema.md) · [GitHub Action](docs/github-action-example.yml)
 
 ![version](https://img.shields.io/badge/version-0.5.0-7dd3fc)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
@@ -25,16 +25,9 @@ Most ML projects stop at accuracy. EvalLab asks the harder questions:
 
 EvalLab packages those checks into one consistent `report.json` contract plus a shareable HTML report.
 
-## Live demo
+## Product site
 
-Open **[evallab-tau.vercel.app](https://evallab-tau.vercel.app/)** to:
-
-- inspect sample reports for exoplanet ML, multiclass Iris, and PathMNIST robustness
-- upload an EvalLab `report.json`
-- evaluate a binary or multiclass predictions CSV entirely in the browser
-- download the resulting JSON report
-
-No server-side upload or account is required for the demo.
+Open **[evallab-tau.vercel.app](https://evallab-tau.vercel.app/)** for the product overview, feature summary, CLI quickstart, CI workflow, and example gallery.
 
 ## Quick start
 
@@ -183,7 +176,7 @@ The repo ships a composite action in [`action.yml`](action.yml). Example workflo
 | [`examples/exoplanet_phase2.py`](examples/exoplanet_phase2.py) | permutation importance, feature ablation, SHAP fallback, leakage checks |
 | [`examples/pathmnist_robustness.py`](examples/pathmnist_robustness.py) | CNN training, corruption robustness, Grad-CAM overlay |
 | [`examples/multiclass_demo.py`](examples/multiclass_demo.py) | 3-class Iris report with per-class metrics |
-| [`web/`](web/) | static Vercel demo and browser-side CSV evaluator |
+| [`web/`](web/) | static Vercel product site |
 
 ## Docs
 
@@ -202,7 +195,7 @@ evallab/
 ├── tests/              # unit tests
 ├── examples/           # runnable examples + baseline reports
 ├── docs/               # product documentation
-├── web/                # static Vercel demo (HTML/CSS/JS)
+├── web/                # static Vercel product site (HTML/CSS)
 ├── action.yml          # GitHub composite action
 └── .github/workflows/  # tests + release workflows
 ```

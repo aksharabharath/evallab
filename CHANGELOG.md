@@ -5,7 +5,7 @@
 - Multiclass metrics, top-label calibration, per-class tables, and confusion matrices
 - Richer HTML reports: reliability diagram, subgroup accuracy chart, per-class section
 - Local report server (`evallab serve`)
-- Static Vercel web demo with client-side report viewer and CSV evaluator
+- Static Vercel product site
 - Published docs, release workflow, test workflow, and product README
 
 ## 0.4.0 — ReproLab CI mode
