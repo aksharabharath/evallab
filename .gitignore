@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
+dist/
+build/
+*.egg-info/
+.DS_Store
+evallab_report.html
+examples/demo_predictions.csv
