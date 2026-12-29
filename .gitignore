@@ -20,3 +20,6 @@ examples/pathmnist_robustness.json
 examples/pathmnist_robustness.html
 examples/pathmnist_gradcam.png
 pathmnist.npz
+examples/multiclass_predictions.csv
+examples/multiclass_report.json
+examples/multiclass_report.html

@@ -56,10 +56,12 @@ EvalLab is being built in phases. Each phase should leave the repo with working 
 - Example GitHub workflow in `docs/github-action-example.yml`
 - Tests for CI comparison, markdown output, leakage failure, and notebook command building
 
-## Phase 5 — Product polish
+## Phase 5 — Product polish (done)
 
-- Multi-class support
-- Richer report UI (charts, subgroup comparisons)
-- Published docs and examples
-- Packaging + release workflow
-- Optional Streamlit or local web UI
+- Multi-class support with top-label calibration and per-class metrics
+- Richer report UI: reliability diagram, subgroup accuracy chart, per-class table
+- Published docs: CLI reference, report schema, release process
+- Multiclass Iris example
+- Packaging metadata (`version = 0.5.0`) + test/release GitHub workflows
+- Local web UI (`evallab serve`) using only the standard library
+- Tests for multiclass metrics, multiclass reports, and web renderer selection

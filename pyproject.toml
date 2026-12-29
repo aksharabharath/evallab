@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evallab"
-version = "0.1.0"
+version = "0.5.0"
 description = "Scientific ML evaluation reports: calibration, robustness, and interpretability beyond accuracy."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -26,6 +26,11 @@ image = [
     "torch>=2.0",
     "pillow>=10",
 ]
+
+[project.urls]
+Homepage = "https://github.com/aksharabharath/evallab"
+Repository = "https://github.com/aksharabharath/evallab"
+Issues = "https://github.com/aksharabharath/evallab/issues"
 
 [project.scripts]
 evallab = "evallab.cli:main"

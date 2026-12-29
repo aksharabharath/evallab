@@ -193,7 +193,41 @@ Use `--dry-run` to print the Docker commands without executing them.
 
 GitHub Action usage is documented in [`docs/github-action-example.yml`](docs/github-action-example.yml). Baseline reports live in [`examples/baselines/`](examples/baselines/).
 
-## What Phase 1 + Phase 2 + Phase 3 + Phase 4 include
+## Phase 5: multiclass + local UI + docs
+
+Multiclass report from a predictions CSV with one probability column per class:
+
+```bash
+evallab report \
+  --input examples/multiclass_predictions.csv \
+  --target y_true \
+  --task multiclass \
+  --proba-cols proba_0,proba_1,proba_2 \
+  --output examples/multiclass_report.html
+```
+
+Run the Iris demo:
+
+```bash
+python examples/multiclass_demo.py
+```
+
+Serve a saved report locally:
+
+```bash
+evallab serve --report examples/multiclass_report.json --port 8765
+```
+
+Open `http://127.0.0.1:8765/` for the HTML view or `/report.json` for raw JSON.
+
+Docs:
+
+- [CLI reference](docs/cli.md)
+- [Report schema](docs/report-schema.md)
+- [GitHub Action example](docs/github-action-example.yml)
+- [Release process](docs/release.md)
+
+## What Phase 1 + Phase 2 + Phase 3 + Phase 4 + Phase 5 include
 
 - Accuracy, precision, recall, F1
 - ROC-AUC and average precision
@@ -221,6 +255,11 @@ GitHub Action usage is documented in [`docs/github-action-example.yml`](docs/git
 - GitHub composite action
 - Docker/papermill notebook runner
 - Baseline report fixtures
+- Multiclass metrics + top-label calibration + per-class table
+- Subgroup accuracy chart
+- Local report server (`evallab serve`)
+- Docs, release workflow, and test workflow
+- Package version `0.5.0`
 
 ## Design principle
 

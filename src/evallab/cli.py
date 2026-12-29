@@ -15,6 +15,7 @@ from .interpret import permutation_importance_report, shap_summary
 from .leakage import leakage_checks
 from .notebooks import run_notebooks_in_docker
 from .report import render_report_from_payload
+from .web import serve_report
 
 
 def _parse_features(value: str | None) -> list[str] | None:
@@ -48,6 +49,8 @@ def _cmd_report(args: argparse.Namespace) -> int:
         n_bins=args.bins,
         threshold=args.threshold,
         leakage_report=leakage_report,
+        task=args.task,
+        proba_cols=_parse_features(args.proba_cols),
     )
     out = Path(args.output)
     out.write_text(render_report_from_payload(payload), encoding="utf-8")
@@ -174,6 +177,12 @@ def _cmd_notebooks(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    payload = load_json(args.report)
+    serve_report(payload, host=args.host, port=args.port)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="evallab", description="Scientific ML evaluation reports.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -182,6 +191,8 @@ def build_parser() -> argparse.ArgumentParser:
     report.add_argument("--input", required=True, help="CSV containing target and probability columns.")
     report.add_argument("--target", default="y_true", help="Target column name (default: y_true).")
     report.add_argument("--proba", default="y_proba", help="Positive-class probability column name (default: y_proba).")
+    report.add_argument("--task", choices=["binary", "multiclass"], default="binary", help="Evaluation task type.")
+    report.add_argument("--proba-cols", default=None, help="Comma-separated probability columns in class order for multiclass.")
     report.add_argument("--subgroup-column", default=None, help="Optional column with subgroup labels.")
     report.add_argument("--seed-column", default=None, help="Optional column with model seed identifiers.")
     report.add_argument("--train-csv", default=None, help="Optional train CSV for leakage checks.")
@@ -237,6 +248,12 @@ def build_parser() -> argparse.ArgumentParser:
     notebooks.add_argument("--timeout", type=int, default=None)
     notebooks.add_argument("--dry-run", action="store_true", help="Print Docker commands without running them.")
     notebooks.set_defaults(func=_cmd_notebooks)
+
+    serve = sub.add_parser("serve", help="Serve a saved EvalLab report as a local HTML page.")
+    serve.add_argument("--report", required=True, help="Path to report.json or robustness JSON.")
+    serve.add_argument("--host", default="127.0.0.1")
+    serve.add_argument("--port", type=int, default=8765)
+    serve.set_defaults(func=_cmd_serve)
     return parser
 
 

@@ -94,12 +94,67 @@ def _subgroup_section(payload: dict[str, Any]) -> str:
         )
     return f"""
   <h2>Subgroup performance</h2>
+  {_subgroup_chart(payload)}
   <table>
     <thead><tr><th>Subgroup</th><th>N</th><th>Positive rate</th><th>Accuracy</th><th>F1</th><th>Brier</th><th>ECE</th><th>ROC-AUC</th></tr></thead>
     <tbody>
 {''.join(rows)}
     </tbody>
   </table>
+"""
+
+
+def _per_class_section(payload: dict[str, Any]) -> str:
+    rows = payload.get("per_class") or []
+    if not rows:
+        return ""
+    body = "".join(
+        "<tr>"
+        f"<td>{html.escape(str(r['label']))}</td>"
+        f"<td>{_fmt(r['precision'])}</td>"
+        f"<td>{_fmt(r['recall'])}</td>"
+        f"<td>{_fmt(r['f1'])}</td>"
+        f"<td>{r['support']}</td>"
+        "</tr>"
+        for r in rows
+    )
+    return f"""
+  <h2>Per-class metrics</h2>
+  <table>
+    <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead>
+    <tbody>{body}</tbody>
+  </table>
+"""
+
+
+def _subgroup_chart(payload: dict[str, Any]) -> str:
+    subgroups = payload.get("subgroups") or []
+    if not subgroups:
+        return ""
+    width, height, pad = 520, 240, 44
+    plot_h = height - 2 * pad
+    n = len(subgroups)
+    gap = 10
+    bar_w = max(12, (width - 2 * pad - gap * (n - 1)) / max(n, 1))
+    bars = []
+    for i, row in enumerate(subgroups):
+        acc = max(0.0, min(1.0, float(row.get("accuracy") or 0.0)))
+        h = acc * plot_h
+        x = pad + i * (bar_w + gap)
+        y = height - pad - h
+        bars.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{bar_w:.1f}" height="{h:.1f}" rx="4" fill="var(--accent)" />')
+        label = html.escape(str(row.get("subgroup")))[:16]
+        bars.append(f'<text x="{x + bar_w / 2:.1f}" y="{height - pad + 16}" text-anchor="middle" fill="var(--muted)" font-size="10">{label}</text>')
+        bars.append(f'<text x="{x + bar_w / 2:.1f}" y="{max(12, y - 5):.1f}" text-anchor="middle" fill="var(--text)" font-size="10">{acc:.2f}</text>')
+    return f"""
+  <div class="chart">
+    <svg viewBox="0 0 {width} {height}" role="img" aria-label="Subgroup accuracy chart">
+      <line x1="{pad}" y1="{height - pad}" x2="{width - pad}" y2="{height - pad}" stroke="var(--border)" stroke-width="1" />
+      <line x1="{pad}" y1="{pad}" x2="{pad}" y2="{height - pad}" stroke="var(--border)" stroke-width="1" />
+      {''.join(bars)}
+      <text x="12" y="{height / 2:.1f}" text-anchor="middle" fill="var(--muted)" font-size="11" transform="rotate(-90 12 {height / 2:.1f})">Accuracy</text>
+    </svg>
+  </div>
 """
 
 
@@ -258,10 +313,11 @@ def render_report_from_payload(payload: dict[str, Any]) -> str:
     </tbody>
   </table>
   {_reliability_svg(payload)}
+  {_per_class_section(payload)}
 
   <p class="note">
     Brier score 95% bootstrap CI: <code>{_fmt(brier_ci.get('low'))} – {_fmt(brier_ci.get('high'))}</code>.
-    Confusion matrix: TN={cm.get('tn')}, FP={cm.get('fp')}, FN={cm.get('fn')}, TP={cm.get('tp')}.
+    {('Confusion matrix: TN=' + str(cm.get('tn')) + ', FP=' + str(cm.get('fp')) + ', FN=' + str(cm.get('fn')) + ', TP=' + str(cm.get('tp')) + '.') if 'tn' in cm else 'Confusion matrix: see per-class metrics above.'}
     Calibration and uncertainty should be interpreted alongside subgroup performance and robustness checks.
     Report schema: <code>{html.escape(str(payload.get('schema_version', '—')))}</code>.
   </p>
