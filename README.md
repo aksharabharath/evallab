@@ -6,11 +6,11 @@ EvalLab turns predictions from a trained classifier into a reproducible report t
 
 - Is the model accurate?
 - Are its probabilities calibrated?
-- How stable are the results across resamples?
-- Where does it fail?
+- How stable are the results across seeds?
+- Where does it fail across subgroups?
 - What are the limitations of the claims we can make?
 
-This repository is the first scaffold for the project. The v0 scope is **binary classification with tabular predictions**.
+The v0 scope is **binary classification with tabular predictions**. See [ROADMAP.md](ROADMAP.md) for the phased plan.
 
 ## Quick start
 
@@ -20,22 +20,44 @@ source .venv/bin/activate
 pip install -e .
 ```
 
-Generate a demo predictions CSV:
+Generate a demo predictions CSV and report:
 
 ```bash
 python examples/make_demo.py
 ```
 
-Create a report:
+Create a report from a predictions CSV:
 
 ```bash
-evallab report   --input examples/demo_predictions.csv   --target y_true   --proba y_proba   --output evallab_report.html
+evallab report \
+  --input examples/demo_predictions.csv \
+  --target y_true \
+  --proba y_proba \
+  --output evallab_report.html
+```
+
+With subgroups and multiple seeds:
+
+```bash
+evallab report \
+  --input examples/exoplanet_predictions.csv \
+  --target y_true \
+  --proba y_proba \
+  --seed-column seed \
+  --subgroup-column subgroup \
+  --output examples/exoplanet_report.html
 ```
 
 Or run without installing:
 
 ```bash
-PYTHONPATH=src python -m evallab report   --input examples/demo_predictions.csv   --target y_true   --proba y_proba   --output evallab_report.html
+PYTHONPATH=src python -m evallab report \
+  --input examples/exoplanet_predictions.csv \
+  --target y_true \
+  --proba y_proba \
+  --seed-column seed \
+  --subgroup-column subgroup \
+  --output examples/exoplanet_report.html
 ```
 
 Run tests:
@@ -44,7 +66,19 @@ Run tests:
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-## What v0 includes
+## Flagship example: exoplanets
+
+```bash
+python examples/exoplanet_demo.py
+```
+
+This downloads the public train/test split from the exoplanet project, trains a small Random Forest across three seeds, splits the test set by median stellar radius, and writes:
+
+- `examples/exoplanet_predictions.csv` (ignored by git)
+- `examples/exoplanet_report.html` (ignored by git)
+- `examples/exoplanet_report.json` (ignored by git)
+
+## What Phase 1 includes
 
 - Accuracy, precision, recall, F1
 - ROC-AUC and average precision
@@ -52,18 +86,10 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 - Expected calibration error (ECE)
 - Calibration table
 - Bootstrap confidence interval for Brier score
-- HTML report with metrics and calibration table
-
-## Roadmap
-
-- [ ] Seed stability and repeated cross-validation
-- [ ] Subgroup performance
-- [ ] Permutation importance / SHAP integration
-- [ ] Leakage checks
-- [ ] Image corruption robustness
-- [ ] `report.json` schema and baseline comparison
-- [ ] GitHub Action / `evallab ci` mode (ReproLab)
-- [ ] Multi-class support
+- Strict-JSON `report.json` with `schema_version`
+- Seed stability summary
+- Subgroup performance table
+- Warning rules for small samples, class imbalance, calibration error, seed sensitivity, and small subgroups
 
 ## Design principle
 

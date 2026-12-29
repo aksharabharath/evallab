@@ -14,7 +14,8 @@ from sklearn.model_selection import train_test_split
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "src"))
 
-from evallab.report import render_report  # noqa: E402
+from evallab.evaluate import build_report_from_dataframe, write_report_json  # noqa: E402
+from evallab.report import render_report_from_payload  # noqa: E402
 
 
 def main() -> None:
@@ -36,18 +37,20 @@ def main() -> None:
     out_csv = ROOT / "demo_predictions.csv"
     df.to_csv(out_csv, index=False)
 
-    html = render_report(
-        y_test,
-        proba,
+    payload = build_report_from_dataframe(
+        df,
         metadata={
             "title": "EvalLab Demo Report",
             "subtitle": "Synthetic binary classification — demo only",
         },
     )
     out_html = ROOT.parent / "evallab_report.html"
-    out_html.write_text(html, encoding="utf-8")
+    out_html.write_text(render_report_from_payload(payload), encoding="utf-8")
+    out_json = ROOT.parent / "evallab_report.json"
+    write_report_json(payload, out_json)
     print(f"Wrote {out_csv}")
     print(f"Wrote {out_html}")
+    print(f"Wrote {out_json}")
 
 
 if __name__ == "__main__":

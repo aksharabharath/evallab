@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 from typing import Any
 
-from .metrics import calibration_table
+from .evaluate import build_report_from_arrays, build_report_from_dataframe
 
 
 def _fmt(value: Any, digits: int = 3) -> str:
@@ -18,23 +18,114 @@ def _fmt(value: Any, digits: int = 3) -> str:
     return html.escape(str(value))
 
 
-def render_report(
-    y_true: Any,
-    y_proba: Any,
-    metadata: dict[str, Any] | None = None,
-    n_bins: int = 10,
-) -> str:
-    """Render a self-contained HTML evaluation report."""
-    from .metrics import compute_binary_metrics
+def _metric_card(label: str, value: Any) -> str:
+    return (
+        '<div class="card">'
+        f'<div class="label">{html.escape(label)}</div>'
+        f'<div class="value">{_fmt(value)}</div>'
+        "</div>"
+    )
 
-    metrics = compute_binary_metrics(y_true, y_proba)
-    table = calibration_table(y_true, y_proba, n_bins=n_bins)
-    meta = metadata or {}
+
+def _seed_section(payload: dict[str, Any]) -> str:
+    stability = payload.get("seed_stability")
+    if not stability:
+        return ""
+    rows = []
+    for row in stability["per_seed"]:
+        rows.append(
+            "<tr>"
+            f"<td>{html.escape(row['seed'])}</td>"
+            f"<td>{row['n']}</td>"
+            f"<td>{_fmt(row['accuracy'])}</td>"
+            f"<td>{_fmt(row['f1'])}</td>"
+            f"<td>{_fmt(row['brier'])}</td>"
+            f"<td>{_fmt(row['ece'])}</td>"
+            f"<td>{_fmt(row['roc_auc'])}</td>"
+            "</tr>"
+        )
+    summary_rows = []
+    for key in ("accuracy", "f1", "brier", "ece", "roc_auc"):
+        s = stability["summary"][key]
+        summary_rows.append(
+            "<tr>"
+            f"<td>{html.escape(key)}</td>"
+            f"<td>{_fmt(s['mean'])}</td>"
+            f"<td>{_fmt(s['std'])}</td>"
+            f"<td>{_fmt(s['min'])}</td>"
+            f"<td>{_fmt(s['max'])}</td>"
+            "</tr>"
+        )
+    return f"""
+  <h2>Seed stability</h2>
+  <p class="note">Primary metrics use seed <code>{html.escape(str(payload.get('metadata', {}).get('primary_seed', '—')))}</code>. The table below shows every seed separately.</p>
+  <table>
+    <thead><tr><th>Seed</th><th>N</th><th>Accuracy</th><th>F1</th><th>Brier</th><th>ECE</th><th>ROC-AUC</th></tr></thead>
+    <tbody>
+{''.join(rows)}
+    </tbody>
+  </table>
+  <table style="margin-top: 14px;">
+    <thead><tr><th>Metric</th><th>Mean</th><th>Std</th><th>Min</th><th>Max</th></tr></thead>
+    <tbody>
+{''.join(summary_rows)}
+    </tbody>
+  </table>
+"""
+
+
+def _subgroup_section(payload: dict[str, Any]) -> str:
+    subgroups = payload.get("subgroups") or []
+    if not subgroups:
+        return ""
+    rows = []
+    for row in subgroups:
+        rows.append(
+            "<tr>"
+            f"<td>{html.escape(row['subgroup'])}</td>"
+            f"<td>{row['n']}</td>"
+            f"<td>{_fmt(row['positive_rate'])}</td>"
+            f"<td>{_fmt(row['accuracy'])}</td>"
+            f"<td>{_fmt(row['f1'])}</td>"
+            f"<td>{_fmt(row['brier'])}</td>"
+            f"<td>{_fmt(row['ece'])}</td>"
+            f"<td>{_fmt(row['roc_auc'])}</td>"
+            "</tr>"
+        )
+    return f"""
+  <h2>Subgroup performance</h2>
+  <table>
+    <thead><tr><th>Subgroup</th><th>N</th><th>Positive rate</th><th>Accuracy</th><th>F1</th><th>Brier</th><th>ECE</th><th>ROC-AUC</th></tr></thead>
+    <tbody>
+{''.join(rows)}
+    </tbody>
+  </table>
+"""
+
+
+def _warnings_section(payload: dict[str, Any]) -> str:
+    warnings = payload.get("warnings") or []
+    if not warnings:
+        return ""
+    items = "".join(f"<li>{html.escape(w)}</li>" for w in warnings)
+    return f"""
+  <h2>Warnings</h2>
+  <ul class="warnings">
+{items}
+  </ul>
+"""
+
+
+def render_report_from_payload(payload: dict[str, Any]) -> str:
+    """Render a self-contained HTML report from an EvalLab report payload."""
+    metrics = payload["metrics"]
+    meta = payload.get("metadata") or {}
     title = html.escape(str(meta.get("title", "EvalLab Report")))
     subtitle = html.escape(str(meta.get("subtitle", "Binary classification evaluation")))
+    calibration = payload.get("calibration") or []
 
     rows = []
-    for b in table:
+    for b in calibration:
         rows.append(
             "<tr>"
             f"<td>{b['lower']:.1f}–{b['upper']:.1f}</td>"
@@ -44,6 +135,18 @@ def render_report(
             "</tr>"
         )
     rows_html = "\n".join(rows)
+    brier_ci = metrics.get("brier_ci") or {}
+    cm = metrics.get("confusion_matrix") or {}
+    cards = "".join(
+        [
+            _metric_card("Accuracy", metrics.get("accuracy")),
+            _metric_card("F1", metrics.get("f1")),
+            _metric_card("ROC-AUC", metrics.get("roc_auc")),
+            _metric_card("Brier", metrics.get("brier")),
+            _metric_card("ECE", metrics.get("ece")),
+            _metric_card("N", metrics.get("n")),
+        ]
+    )
 
     return f"""<!doctype html>
 <html lang="en">
@@ -55,8 +158,9 @@ def render_report(
     :root {{ color-scheme: light dark; --bg: #0b1020; --card: #141a2e; --muted: #9aa4c0; --text: #eef2ff; --accent: #8ab4f8; --border: #27304a; }}
     @media (prefers-color-scheme: light) {{ :root {{ --bg: #f5f7fb; --card: #ffffff; --muted: #5b647a; --text: #121826; --accent: #2457c5; --border: #dfe4ef; }} }}
     body {{ margin: 0; padding: 32px; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }}
-    main {{ max-width: 980px; margin: 0 auto; }}
+    main {{ max-width: 1080px; margin: 0 auto; }}
     h1 {{ margin: 0 0 4px; font-size: 30px; }}
+    h2 {{ margin-top: 28px; }}
     p.sub {{ margin: 0 0 24px; color: var(--muted); }}
     .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }}
     .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }}
@@ -68,6 +172,8 @@ def render_report(
     th {{ color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }}
     tr:last-child td {{ border-bottom: none; }}
     .note {{ margin-top: 18px; color: var(--muted); font-size: 13px; line-height: 1.5; }}
+    .warnings {{ background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px 14px 34px; }}
+    .warnings li {{ margin: 6px 0; }}
     code {{ background: rgba(127,127,127,.18); padding: 2px 5px; border-radius: 5px; }}
   </style>
 </head>
@@ -77,13 +183,10 @@ def render_report(
   <p class="sub">{subtitle}</p>
 
   <section class="grid">
-    <div class="card"><div class="label">Accuracy</div><div class="value">{_fmt(metrics['accuracy'])}</div></div>
-    <div class="card"><div class="label">F1</div><div class="value">{_fmt(metrics['f1'])}</div></div>
-    <div class="card"><div class="label">ROC-AUC</div><div class="value">{_fmt(metrics['roc_auc'])}</div></div>
-    <div class="card"><div class="label">Brier</div><div class="value">{_fmt(metrics['brier'])}</div></div>
-    <div class="card"><div class="label">ECE</div><div class="value">{_fmt(metrics['ece'])}</div></div>
-    <div class="card"><div class="label">N</div><div class="value">{metrics['n']}</div></div>
+    {cards}
   </section>
+
+  {_warnings_section(payload)}
 
   <h2>Calibration</h2>
   <table>
@@ -94,12 +197,27 @@ def render_report(
   </table>
 
   <p class="note">
-    Brier score 95% bootstrap CI: <code>{_fmt(metrics['brier_ci']['low'])} – {_fmt(metrics['brier_ci']['high'])}</code>.
-    Confusion matrix: TN={metrics['confusion_matrix']['tn']}, FP={metrics['confusion_matrix']['fp']},
-    FN={metrics['confusion_matrix']['fn']}, TP={metrics['confusion_matrix']['tp']}.
+    Brier score 95% bootstrap CI: <code>{_fmt(brier_ci.get('low'))} – {_fmt(brier_ci.get('high'))}</code>.
+    Confusion matrix: TN={cm.get('tn')}, FP={cm.get('fp')}, FN={cm.get('fn')}, TP={cm.get('tp')}.
     Calibration and uncertainty should be interpreted alongside subgroup performance and robustness checks.
+    Report schema: <code>{html.escape(str(payload.get('schema_version', '—')))}</code>.
   </p>
+
+  {_seed_section(payload)}
+  {_subgroup_section(payload)}
 </main>
 </body>
 </html>
 """
+
+
+def render_report(
+    y_true: Any,
+    y_proba: Any,
+    metadata: dict[str, Any] | None = None,
+    n_bins: int = 10,
+    threshold: float = 0.5,
+) -> str:
+    """Render an HTML evaluation report from raw arrays."""
+    payload = build_report_from_arrays(y_true, y_proba, metadata=metadata, n_bins=n_bins, threshold=threshold)
+    return render_report_from_payload(payload)
