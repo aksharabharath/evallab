@@ -1,18 +1,37 @@
 # Release process
 
+EvalLab uses **PyPI trusted publishing** through GitHub Actions OIDC. No PyPI API token is stored in the repository.
+
+## One-time PyPI setup
+
+On PyPI, add a **pending trusted publisher** for the `evallab` project:
+
+| Field | Value |
+|---|---|
+| PyPI project name | `evallab` |
+| Owner | `aksharabharath` |
+| Repository name | `evallab` |
+| Workflow name | `release.yml` |
+| Environment name | *(leave blank)* |
+
+The workflow must be named `release.yml` and live at `.github/workflows/release.yml` on the default branch.
+
+## Release
+
 1. Update the version in `pyproject.toml`.
-2. Run the test suite locally:
+2. Update `CHANGELOG.md`.
+3. Run tests locally:
 
    ```bash
    PYTHONPATH=src python -m unittest discover -s tests -v
    ```
 
-3. Commit and push to `main`.
-4. Tag a release:
+4. Commit and push to `main`.
+5. Tag the release:
 
    ```bash
    git tag v0.5.0
    git push origin v0.5.0
    ```
 
-The `release` GitHub Actions workflow builds the sdist/wheel and uploads them as artifacts. On `v*` tags it publishes to PyPI via trusted publishing (configure the PyPI trusted publisher for this repository first).
+The `release` workflow builds the sdist/wheel, uploads the artifacts, and publishes to PyPI using the short-lived OIDC token. The tag push is the publish trigger.
