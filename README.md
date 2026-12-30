@@ -6,9 +6,9 @@ EvalLab turns model predictions into a clear, reproducible report: calibration, 
 
 [**Product site →**](https://evallab-tau.vercel.app/) · [CLI docs](docs/cli.md) · [Report schema](docs/report-schema.md) · [GitHub Action](docs/github-action-example.yml)
 
-![version](https://img.shields.io/badge/version-1.0.0-7dd3fc)
+![version](https://img.shields.io/badge/version-1.0.1-7dd3fc)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
-![tests](https://img.shields.io/badge/tests-26%20passing-34d399)
+[![tests](https://github.com/aksharabharath/evallab/actions/workflows/tests.yml/badge.svg)](https://github.com/aksharabharath/evallab/actions/workflows/tests.yml)
 ![license](https://img.shields.io/badge/license-MIT-94a3b8)
 
 ## Why EvalLab
@@ -227,7 +227,15 @@ evallab/
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Current suite: **26 tests passing**.
+Current suite: **26 tests**. See the [tests workflow](https://github.com/aksharabharath/evallab/actions/workflows/tests.yml).
+
+## Scope and limitations
+
+- **Multiclass calibration is top-label only.** `top_label_brier` / `top_label_ece` (and backward-compatible `brier` / `ece` aliases) measure confidence on the argmax prediction, not the full multiclass Brier score over all class probabilities.
+- **Multiclass ROC-AUC / average precision are not implemented yet** and are returned as `null`.
+- **Image robustness is generic.** The suite covers blur, noise, brightness, and channel color shift. It is not a validated histology stain-shift or scanner-shift tool and should not be described as clinical validation.
+- **`evallab notebooks` is optional/experimental.** Command construction and `--dry-run` are tested; full Docker execution is not validated in CI.
+- Dependency ranges are intentionally broad for a library. See [docs/tested-environment.md](docs/tested-environment.md) for the versions used in the case study.
 
 ## Design principle
 

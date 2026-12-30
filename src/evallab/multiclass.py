@@ -93,6 +93,12 @@ def compute_multiclass_metrics(y_true: Any, y_proba: Any) -> dict[str, Any]:
         "f1": float(macro_f1),
         "macro_f1": float(macro_f1),
         "weighted_f1": float(weighted_f1),
+        # Top-label calibration only: confidence = max class probability,
+        # outcome = whether the argmax prediction was correct. This is NOT the
+        # full multiclass Brier score summed over all class probabilities.
+        "top_label_brier": float(np.mean((confidence - top_correct) ** 2)),
+        "top_label_ece": float(expected_calibration_error(top_correct, confidence)),
+        # Backward-compatible aliases used by existing reports and CI checks.
         "brier": float(np.mean((confidence - top_correct) ** 2)),
         "ece": float(expected_calibration_error(top_correct, confidence)),
         "log_loss": ll,

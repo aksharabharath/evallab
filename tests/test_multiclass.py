@@ -28,6 +28,9 @@ class MulticlassTests(unittest.TestCase):
         self.assertEqual(metrics["n_classes"], 3)
         self.assertAlmostEqual(metrics["accuracy"], 1.0)
         self.assertAlmostEqual(metrics["macro_f1"], 1.0)
+        self.assertIn("top_label_brier", metrics)
+        self.assertIn("top_label_ece", metrics)
+        self.assertEqual(metrics["top_label_brier"], metrics["brier"])
         self.assertEqual(len(metrics["per_class"]), 3)
         self.assertEqual(metrics["confusion_matrix"]["matrix"], [[2, 0, 0], [0, 2, 0], [0, 0, 2]])
 

@@ -42,6 +42,8 @@
 - [ ] Report history / multi-run comparison UI
 - [ ] HTML report themes and PDF export
 - [ ] More image corruption types (occlusion, JPEG compression, rotation)
+- [ ] Full multiclass Brier score and multiclass calibration beyond top-label
+- [ ] Multiclass ROC-AUC and average precision
 - [ ] Calibration methods (temperature scaling, isotonic)
 - [ ] PyPI trusted publishing after first public release
 - [ ] Example gallery with shareable report links

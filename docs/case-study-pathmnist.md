@@ -16,7 +16,7 @@ PathMNIST is a 9-class colorectal histology benchmark. A model can look reasonab
 - **Severities:** 1–5 for each corruption
 - **Tooling:** `evallab.image_robustness` + `TorchImageClassifierAdapter`
 
-This is a deliberately small demo run, not a clinical model or a full benchmark.
+The corruption suite is **generic**: blur, Gaussian noise, brightness reduction, and channel color shift. It is not a validated histology stain-shift or scanner-shift model. This is a deliberately small demo run, not a clinical model or a full benchmark.
 
 ## Clean result
 

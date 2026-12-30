@@ -252,13 +252,18 @@ def render_report_from_payload(payload: dict[str, Any]) -> str:
     rows_html = "\n".join(rows)
     brier_ci = metrics.get("brier_ci") or {}
     cm = metrics.get("confusion_matrix") or {}
+    is_multiclass = payload.get("task") == "multiclass"
+    brier_label = "Top-label Brier" if is_multiclass else "Brier"
+    ece_label = "Top-label ECE" if is_multiclass else "ECE"
+    brier_value = metrics.get("top_label_brier", metrics.get("brier")) if is_multiclass else metrics.get("brier")
+    ece_value = metrics.get("top_label_ece", metrics.get("ece")) if is_multiclass else metrics.get("ece")
     cards = "".join(
         [
             _metric_card("Accuracy", metrics.get("accuracy")),
             _metric_card("F1", metrics.get("f1")),
             _metric_card("ROC-AUC", metrics.get("roc_auc")),
-            _metric_card("Brier", metrics.get("brier")),
-            _metric_card("ECE", metrics.get("ece")),
+            _metric_card(brier_label, brier_value),
+            _metric_card(ece_label, ece_value),
             _metric_card("N", metrics.get("n")),
         ]
     )

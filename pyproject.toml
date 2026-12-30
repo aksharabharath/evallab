@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "evallab"
-version = "1.0.0"
+version = "1.0.1"
 description = "Scientific ML evaluation reports: calibration, robustness, and interpretability beyond accuracy."
 readme = "README.md"
 requires-python = ">=3.10"

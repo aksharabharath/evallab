@@ -57,9 +57,9 @@ evallab ci --baseline baselines/report.json --candidate reports/report.json \
   --markdown evallab_ci.md --output evallab_ci.json
 ```
 
-## `evallab notebooks`
+## `evallab notebooks` (optional / experimental)
 
-Run notebooks in Docker via papermill.
+Run notebooks in Docker via papermill. Command construction and `--dry-run` are tested; full Docker execution is not validated in CI.
 
 ```bash
 evallab notebooks --notebook-dir notebooks --output-dir executed

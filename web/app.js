@@ -109,8 +109,8 @@ function renderEvaluation(payload) {
     metricCard('Accuracy', m.accuracy),
     metricCard('F1', m.f1),
     metricCard('ROC-AUC', m.roc_auc),
-    metricCard('Brier', m.brier),
-    metricCard('ECE', m.ece),
+    metricCard(payload.task === 'multiclass' ? 'Top-label Brier' : 'Brier', payload.task === 'multiclass' ? (m.top_label_brier ?? m.brier) : m.brier),
+    metricCard(payload.task === 'multiclass' ? 'Top-label ECE' : 'ECE', payload.task === 'multiclass' ? (m.top_label_ece ?? m.ece) : m.ece),
     metricCard('N', m.n, (v) => String(v ?? '—')),
   ].join('');
   const calRows = (payload.calibration || []).map((b) => [`${fmt(b.lower, 1)}–${fmt(b.upper, 1)}`, b.count, fmt(b.mean_predicted), fmt(b.observed_positive_rate)]);

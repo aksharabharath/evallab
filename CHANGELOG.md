@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 — Review fixes
+
+- Added explicit `top_label_brier` / `top_label_ece` multiclass fields (with backward-compatible aliases)
+- Documented multiclass ROC-AUC/AP and full multiclass calibration as future work
+- Replaced the static test-count badge with the GitHub Actions workflow badge
+- Clarified that image robustness is generic, not clinical stain/scanner validation
+- Marked `evallab notebooks` as optional/experimental
+- Added tested-environment documentation for case-study reproduction
+
 ## 1.0.0 — Clean release
 
 - Added one-command `evallab demo`

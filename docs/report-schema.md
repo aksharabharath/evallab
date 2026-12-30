@@ -19,7 +19,15 @@ Top-level fields:
 
 Binary metrics include `accuracy`, `precision`, `recall`, `f1`, `roc_auc`, `average_precision`, `brier`, `ece`, `brier_ci`, and a 2×2 confusion matrix.
 
-Multiclass metrics include `accuracy`, macro precision/recall/F1, `weighted_f1`, top-label `brier`/`ece`, `log_loss`, `mean_confidence`, confusion matrix with labels, and `per_class`.
+Multiclass metrics include `accuracy`, macro precision/recall/F1, `weighted_f1`, `log_loss`, `mean_confidence`, confusion matrix with labels, and `per_class`.
+
+Multiclass calibration is **top-label calibration only**:
+
+- `top_label_brier` / `top_label_ece` measure the squared error and calibration error of the argmax confidence against whether the argmax prediction was correct.
+- `brier` / `ece` remain as backward-compatible aliases for the same top-label metrics.
+- This is **not** the full multiclass Brier score summed over all class probabilities.
+- Multiclass ROC-AUC and average precision are not implemented and are returned as `null`.
+- Full multiclass calibration and multiclass ROC-AUC/AP are future work.
 
 ## Image robustness report (`schema_version: "0.3"`)
 
