@@ -2,6 +2,13 @@
 
 ## Shipped
 
+### v1.0.0 clean release
+- One-command `evallab demo`
+- PathMNIST robustness case study + Grad-CAM demo image
+- "What I learned about model evaluation" reflection
+- Local JSON report viewer on the product site
+- Public GitHub Release artifacts (wheel + sdist)
+
 ### Core evaluation
 - Binary metrics: accuracy, precision, recall, F1, ROC-AUC, average precision, log loss
 - Calibration: Brier, ECE, reliability bins, reliability diagram, bootstrap CI

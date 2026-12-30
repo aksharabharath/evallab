@@ -6,7 +6,7 @@ EvalLab turns model predictions into a clear, reproducible report: calibration, 
 
 [**Product site →**](https://evallab-tau.vercel.app/) · [CLI docs](docs/cli.md) · [Report schema](docs/report-schema.md) · [GitHub Action](docs/github-action-example.yml)
 
-![version](https://img.shields.io/badge/version-0.5.0-7dd3fc)
+![version](https://img.shields.io/badge/version-1.0.0-7dd3fc)
 ![python](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![tests](https://img.shields.io/badge/tests-26%20passing-34d399)
 ![license](https://img.shields.io/badge/license-MIT-94a3b8)
@@ -52,23 +52,29 @@ pip install -e ".[explain]"   # SHAP
 pip install -e ".[image]"     # PyTorch + Pillow
 ```
 
-Generate a demo predictions CSV and report:
+Generate a complete sample report in one command:
 
 ```bash
-python examples/make_demo.py
+evallab demo
 ```
 
-Create a binary report:
+This writes:
+
+- `evallab_demo_predictions.csv`
+- `evallab_demo_report.html`
+- `evallab_demo_report.json`
+
+Open the HTML file in a browser, or load the JSON file into the **Inspect report** modal on the product site.
+
+To generate a report from your own predictions:
 
 ```bash
 evallab report \
-  --input examples/demo_predictions.csv \
+  --input predictions.csv \
   --target y_true \
   --proba y_proba \
   --output evallab_report.html
 ```
-
-This writes `evallab_report.html` and `evallab_report.json`.
 
 ## What you get
 
@@ -184,8 +190,17 @@ The repo ships a composite action in [`action.yml`](action.yml). Example workflo
 | [`examples/multiclass_demo.py`](examples/multiclass_demo.py) | 3-class Iris report with per-class metrics |
 | [`web/`](web/) | static Vercel product site |
 
+## Case study
+
+See the [PathMNIST robustness case study](docs/case-study-pathmnist.md) for a concrete example: a small histology CNN that was blur-tolerant but collapsed under brightness and color shift.
+
+![PathMNIST Grad-CAM overlay](docs/assets/pathmnist-gradcam.png)
+
+Read the short reflection: [What I learned about model evaluation](docs/what-i-learned.md).
+
 ## Docs
 
+- [Quick demo](docs/demo.md)
 - [CLI reference](docs/cli.md)
 - [Report schema](docs/report-schema.md)
 - [GitHub Action example](docs/github-action-example.yml)

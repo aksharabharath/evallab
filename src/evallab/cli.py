@@ -10,6 +10,7 @@ import joblib
 import pandas as pd
 
 from .ci import compare_reports, format_markdown, load_json, load_thresholds, write_github_output
+from .demo import run_demo
 from .evaluate import build_report_from_dataframe, write_report_json
 from .interpret import permutation_importance_report, shap_summary
 from .leakage import leakage_checks
@@ -183,6 +184,14 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_demo(args: argparse.Namespace) -> int:
+    paths = run_demo(args.output_dir)
+    print(f"Wrote {paths['predictions']}")
+    print(f"Wrote {paths['report_json']}")
+    print(f"Wrote {paths['report_html']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="evallab", description="Scientific ML evaluation reports.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -254,6 +263,10 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8765)
     serve.set_defaults(func=_cmd_serve)
+
+    demo = sub.add_parser("demo", help="Generate synthetic predictions and a sample HTML + JSON report.")
+    demo.add_argument("--output-dir", default=".", help="Directory for demo files (default: current directory).")
+    demo.set_defaults(func=_cmd_demo)
     return parser
 
 

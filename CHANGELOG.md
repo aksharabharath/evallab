@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.0 — Clean release
+
+- Added one-command `evallab demo`
+- Added PathMNIST robustness case study + Grad-CAM asset
+- Added "What I learned about model evaluation" reflection
+- Added local JSON report viewer to the product site
+- Published GitHub Release artifacts (wheel + sdist)
+- Froze the public API and documentation for v1.0
+
 ## 0.5.0 — Product polish
 
 - Multiclass metrics, top-label calibration, per-class tables, and confusion matrices
